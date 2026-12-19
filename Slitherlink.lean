@@ -107,12 +107,10 @@ theorem singleton_unique (b : Board) (s : List Bool)
 
 /-- A vertex or cell enumeration is a relaxation of the full board constraints.
 Every completion is therefore represented by the local pattern predicate. -/
-theorem relaxation_sound (n : Nat) (full local : List Bool → Bool)
+theorem relaxation_sound (n : Nat) (full relaxed : List Bool → Bool)
     (i : Nat) (v : Bool) (s : List Bool)
-    (imp : ∀ t, full t = true → local t = true)
+    (imp : ∀ t, full t = true → relaxed t = true)
     (hs : s.length = n) (hv : full s = true)
-    (hf : forced n local i v = true) : s[i]? = some v :=
-  forced_sound n local i v s hs (imp s hv) hf
+    (hf : forced n relaxed i v = true) : s[i]? = some v :=
+  forced_sound n relaxed i v s hs (imp s hv) hf
 end Slitherlink
-
-
