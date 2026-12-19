@@ -37,6 +37,12 @@ try {
   await page.goto(url);
   await page.locator('#board svg').waitFor({ timeout: 30000 });
   assert(await page.locator('#new').isEnabled());
+  assert(await page.locator('button').evaluateAll(buttons => buttons.every(button => getComputedStyle(button).touchAction === 'manipulation')));
+  assert.equal(await page.locator('#board').evaluate(board => getComputedStyle(board).touchAction), 'none');
+  const initialScale = await page.evaluate(() => visualViewport.scale);
+  await page.locator('#crossMode').tap();
+  await page.locator('#crossMode').tap();
+  assert.equal(await page.evaluate(() => visualViewport.scale), initialScale);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
   assert(workerUrls.some(url=>url.includes('worker.bundle.js')));
   assert(workerUrls.every(url=>!url.includes('worker.mjs')));  await page.locator('#insideMode').tap();
