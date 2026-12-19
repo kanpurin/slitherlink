@@ -1,5 +1,5 @@
 import { Slitherlink } from './verified.mjs';
-const { solveFlat, certificateFlat, answerFlat, localPatternFlat, localFlat, chainFlat, cutFlat, refuteFlat, graphFlat } = Slitherlink.Verified;
+const { solveFlat, certificateFlat, answerFlat, localPatternFlat, localFlat, cutFlat, refuteFlat } = Slitherlink.Verified;
 export function model(rows, cols, clues) {
   const edges=[], cells=[], vertices=Array.from({length:(rows+1)*(cols+1)},()=>[]);
   const h=(r,c)=>r*cols+c, v=(r,c)=>(rows+1)*cols+r*(cols+1)+c;
@@ -10,9 +10,22 @@ export function model(rows, cols, clues) {
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([h(r,c),h(r+1,c),v(r,c),v(r,c+1)]);
   const rules=vertices.map((ids,i)=>({ids,counts:[0,2],name:'頂点の次数',scope:i,kind:'vertex'}));
   cells.forEach((ids,i)=>{if(clues[i]>=0)rules.push({ids,counts:[clues[i]],name:'数字の周囲',scope:i,kind:'cell'})});
-  const pairs=[]; for(let a=0;a<rules.length;a++)for(let b=a+1;b<rules.length;b++)if(rules[a].ids.some(i=>rules[b].ids.includes(i)))pairs.push([rules[a],rules[b]]);
+  const pairs=[], neighbors=rules.map(()=>[]);
+  for(let a=0;a<rules.length;a++)for(let b=a+1;b<rules.length;b++){
+    if(rules[a].ids.some(i=>rules[b].ids.includes(i))){
+      pairs.push([rules[a],rules[b]]);
+      neighbors[a].push(b);neighbors[b].push(a);
+    }
+  }
+  const triples=[], seen=new Set();
+  for(let a=0;a<rules.length;a++)for(const b of neighbors[a])for(const c of neighbors[a]){
+    if(b>=c)continue;
+    const key=[a,b,c].sort((x,y)=>x-y).join(",");
+    if(seen.has(key))continue;
+    seen.add(key);triples.push([rules[a],rules[b],rules[c]]);
+  }
   const numbered=rules.filter(r=>r.kind==="cell");
-  return {rows,cols,clues,edges,cells,vertices,rules,pairs,clueEdges:numbered.map(r=>r.ids),clueCounts:numbered.map(r=>r.counts[0])};
+  return {rows,cols,clues,edges,cells,vertices,rules,pairs,triples,clueEdges:numbered.map(r=>r.ids),clueCounts:numbered.map(r=>r.counts[0])};
 }
 export const blank=m=>Array(m.edges.length).fill(-1);
 function patterns(rule,s) {
@@ -53,17 +66,6 @@ function basic(m,s,enabled=()=>true){
   if(loopConflict(m,s))return {conflict:true};
   return null;
 }
-function propagate(m,s){for(;;){const h=basic(m,s);if(!h)return true;if(h.conflict)return false;for(const [i,v] of h.changes)s[i]=v}}
-function fastExact(m,initial=blank(m),limit=2){
-  const answers=[];let nodes=0;
-  function search(s){if(answers.length>=limit)return;nodes++;if(!propagate(m,s))return;
-    let edge=-1,best=-1;for(let i=0;i<s.length;i++)if(s[i]===-1){let score=0;for(const r of m.rules)if(r.ids.includes(i))score+=5-r.ids.filter(j=>s[j]===-1).length;if(score>best){edge=i;best=score}}
-    if(edge<0){if(valid(m,s))answers.push(s);return}
-    for(const v of [1,0]){const t=s.slice();t[edge]=v;search(t)}
-  }
-  search(initial.slice());return {answers,nodes};
-}
-
 const marks = state => state.map(v => v + 1);
 const graphArgs = (m,state) => [m.edges.length,m.vertices,m.clueEdges,m.clueCounts,marks(state)];
 
@@ -81,9 +83,9 @@ function possibleSide(m,s,first) {
 
 // Fast proposer for the verified proof checker. The certificate contains every
 // discarded branch, every local force, and every accepted/full assignment.
-function propose(m,initial,limit,allowBranch=true) {
+function propose(m,initial,limit) {
   const answers=[],cert=[];
-  let nodes=0,complete=true;
+  let nodes=0;
   function visit(s) {
     if(answers.length>=limit)return;
     nodes++;
@@ -126,7 +128,6 @@ function propose(m,initial,limit,allowBranch=true) {
       if(valid(m,s))answers.push(s);
       return;
     }
-    if(!allowBranch){complete=false;return}
     cert.push([2,edge]);
     for(const v of [1,0]){
       if(answers.length>=limit)break;
@@ -134,7 +135,7 @@ function propose(m,initial,limit,allowBranch=true) {
     }
   }
   visit(initial.slice());
-  return {answers,cert,nodes,complete};
+  return {answers,cert,nodes};
 }
 
 export function exact(m,initial=blank(m),limit=2) {
@@ -157,55 +158,117 @@ function checkedLocal(m,s,h) {
   return h.changes.every(([i,v])=>localPatternFlat(rule.ids,rule.counts,encoded,i,Boolean(v)))?h:null;
 }
 
-function checkedChain(m,s,i,v){
-  const trial=s.slice();trial[i]=1-v;
-  if(chainFlat(...graphArgs(m,s),i,Boolean(v)))return true;
-  const {answers,cert,complete}=propose(m,trial,1,false);
-  return complete&&!answers.length&&refuteFlat(...graphArgs(m,s),i,Boolean(v),cert);
-}
+const bitCount=Array.from({length:1<<10},(_,n)=>{
+  let total=0;
+  for(;n;n>>=1)total+=n&1;
+  return total;
+});
 
-function checkedLoop(m,s,i,v) {
-  const trial=s.slice();trial[i]=1-v;
-  const first=trial.indexOf(1);
-  if(first>=0){
-    const side=possibleSide(m,trial,first).map(Boolean);
-    if(cutFlat(s.length,m.vertices,marks(s),side,i,Boolean(v)))return true;
-  }
-  return checkedChain(m,s,i,v);
-}
-function checkedRefutation(m,s,i,v) {
-  const trial=s.slice();trial[i]=1-v;
-  const {answers,cert}=propose(m,trial,1);
-  if(answers.length)return false;
-  return refuteFlat(...graphArgs(m,s),i,Boolean(v),cert) ||
-    graphFlat(...graphArgs(m,s),i,Boolean(v));
-}
-export function hint(m,s,deep=true){
-  const b=checkedLocal(m,s,basic(m,s));if(b){if(!b.conflict||!exact(m,s,1).answers.length)return b;}
-  for(const pair of m.pairs){
-    const scope=[...new Set(pair.flatMap(r=>r.ids))], unknown=scope.filter(i=>s[i]===-1);
-    if(!unknown.length)continue;
-    const candidates=[],t=s.slice();
+// A group is a contiguous set of at most three existing constraints.
+// Its candidate table concerns only the edges of those constraints.
+function jointHint(s,groups,level,verify) {
+  for(const group of groups){
+    const scope=[...new Set(group.flatMap(r=>r.ids))];
+    const unknown=scope.filter(i=>s[i]===-1);
+    if(!unknown.length||unknown.length>10)continue;
+    const rules=group.map(r=>({
+      known:r.ids.filter(i=>s[i]===1).length,
+      mask:r.ids.reduce((mask,i)=>{
+        const j=unknown.indexOf(i);
+        return j<0?mask:mask|(1<<j);
+      },0),
+      counts:r.counts,
+    }));
+    let count=0,alwaysOn=(1<<unknown.length)-1,everOn=0;
     for(let mask=0;mask<1<<unknown.length;mask++){
-      unknown.forEach((i,j)=>t[i]=(mask>>j)&1);
-      if(pair.every(r=>r.counts.includes(r.ids.filter(i=>t[i]===1).length)))candidates.push(mask);
+      if(!rules.every(r=>r.counts.includes(r.known+bitCount[mask&r.mask])))continue;
+      count++;alwaysOn&=mask;everOn|=mask;
     }
-    if(!candidates.length){if(!exact(m,s,1).answers.length)return {conflict:true};continue}
-    const changes=[];unknown.forEach((i,j)=>{const x=(candidates[0]>>j)&1;if(candidates.every(v=>((v>>j)&1)===x))changes.push([i,x])});
-    if(changes.length&&changes.every(([i,v])=>localFlat(s.length,pair.map(r=>r.ids),pair.map(r=>r.counts),marks(s),i,Boolean(v))))return {changes,scope,level:2,name:"隣接制約の組合せ",text:"隣接する数字や頂点の条件を同時に満たす線の組合せを調べると、この辺がすべての組合せで一致します。"};
-  }
-  for(let i=0;i<s.length;i++)if(s[i]===-1){
-    for(const v of [1,0]){const t=s.slice();t[i]=v;
-      if(loopConflict(m,t)&&checkedLoop(m,s,i,1-v))return {changes:[[i,1-v]],scope:[i,...components(m,s).flat()],level:2,name:'単一ループ制約',text:'この辺を仮に '+(v?'線':'×')+' にすると、輪が分断されるか途中で閉じます。反対の状態が確定します。'};
-      if(!propagate(m,t)&&checkedChain(m,s,i,1-v))return {changes:[[i,1-v]],scope:[i,...t.map((x,j)=>x!==s[j]&&j!==i?j:-1).filter(j=>j>=0)],level:3,name:'連鎖矛盾',text:'この辺を仮定して数字と頂点の制約を繰り返すと矛盾します。反対の状態が確定します。'};
-    }
-  }
-  if(deep){const {answers}=exact(m,s);if(!answers.length)return {conflict:true};
-    for(let i=0;i<s.length;i++)if(s[i]===-1){const v=answers[0][i];if(checkedRefutation(m,s,i,v))return {changes:[[i,v]],scope:[i],level:4,name:'背理法（完全探索）',text:'反対の状態では成立する輪が存在しません。全ての分岐を調べて確定しました。'}}
+    if(!count)return {conflict:true};
+    const changes=[];
+    unknown.forEach((i,j)=>{
+      if(alwaysOn&(1<<j))changes.push([i,1]);
+      else if(!(everOn&(1<<j)))changes.push([i,0]);
+    });
+    if(!changes.length)continue;
+    if(verify&&!changes.every(([i,v])=>localFlat(s.length,group.map(r=>r.ids),group.map(r=>r.counts),marks(s),i,Boolean(v))))continue;
+    return {changes,scope,level,name:level===2?'隣接制約の組合せ':'近接3制約の組合せ',
+      text:'強調された'+group.length+'個の数字・頂点だけを見ます。条件を同時に満たす配置は'+count+'通りあり、赤い辺はすべて同じ状態です。'};
   }
   return null;
 }
-export function trace(m,initial=blank(m)){const s=initial.slice(),steps=[];while(s.includes(-1)){const h=hint(m,s);if(!h||h.conflict)break;steps.push(h);for(const [i,v]of h.changes)s[i]=v}const level=Math.max(1,...steps.map(h=>h.level));const score=steps.reduce((sum,h,i)=>sum+[0,1,4,12,32][h.level]+(i>0&&h.level>steps[i-1].level?2:0),0);return {steps,solution:s,solved:valid(m,s),level,score}}
+
+// Connectivity is read from the current board. No hypothetical chain is followed.
+function connectivityHint(m,s,verify) {
+  const first=s.indexOf(1);
+  if(first<0)return null;
+  const current=possibleSide(m,s,first);
+  const outside=s.map((v,i)=>v===-1&&!current[i]?i:-1).filter(i=>i>=0);
+  if(outside.length){
+    const side=current.map(Boolean);
+    const changes=outside.filter(i=>!verify||cutFlat(s.length,m.vertices,marks(s),side,i,false)).map(i=>[i,0]);
+    if(changes.length)return {changes,scope:current.flatMap((v,i)=>v?[i]:[]),level:2,
+      name:'単一ループ制約',text:'青い領域と外側は×で分断されています。青い領域に既に線があるため、別の領域には線を引けません。'};
+  }
+  // Closing an existing open path is forbidden if that loop leaves a
+  // numbered cell unsatisfied or another drawn segment outside it.
+  for(const group of components(m,s)){
+    const endpoints=[...new Set(group.flatMap(i=>[m.edges[i].a,m.edges[i].b]))]
+      .filter(v=>m.vertices[v].filter(i=>s[i]===1).length===1);
+    if(endpoints.length!==2)continue;
+    const closing=m.vertices[endpoints[0]].find(i=>s[i]===-1&&m.vertices[endpoints[1]].includes(i));
+    if(closing===undefined)continue;
+    const loop=[...group,closing], loopSet=new Set(loop);
+    const outsideLine=s.some((v,i)=>v===1&&!loopSet.has(i));
+    const unsatisfied=m.rules.findIndex(r=>r.kind==='cell'&&!r.counts.includes(r.ids.filter(i=>loopSet.has(i)).length));
+    if(!outsideLine&&unsatisfied<0)continue;
+    if(verify){
+      const trial=s.slice();trial[closing]=1;
+      const cert=[];
+      for(const vertex of new Set(loop.flatMap(i=>[m.edges[i].a,m.edges[i].b]))){
+        for(const i of m.vertices[vertex])if(trial[i]===-1){
+          cert.push([1,vertex,i,0]);trial[i]=0;
+        }
+      }
+      const side=possibleSide(m,trial,closing);
+      if(outsideLine)cert.push([4,...side]);
+      else cert.push([5,...side],[0,unsatisfied]);
+      if(!refuteFlat(...graphArgs(m,s),closing,false,cert))continue;
+    }
+    const evidence=unsatisfied>=0?m.rules[unsatisfied].ids:[];
+    return {changes:[[closing,0]],scope:[...group,...evidence],level:2,name:'単一ループ制約',
+      text:outsideLine?'青い経路をここで閉じると、別の線が輪の外に残ります。この辺は×です。':'青い経路をここで閉じると、強調した数字の条件が満たされません。この辺は×です。'};
+  }  return null;
+}
+
+function logicalHint(m,s,verify) {
+  const basicStep=basic(m,s);
+  if(basicStep)return verify?checkedLocal(m,s,basicStep):basicStep;
+  return jointHint(s,m.pairs,2,verify) ||
+    connectivityHint(m,s,verify) ||
+    jointHint(s,m.triples,3,verify);
+}
+
+export function hint(m,s) {
+  return logicalHint(m,s,true);
+}
+
+function logicalTrace(m,initial,verify) {
+  const s=initial.slice(),steps=[];
+  while(s.includes(-1)){
+    const h=logicalHint(m,s,verify);
+    if(!h||h.conflict)break;
+    steps.push(h);
+    for(const [i,v]of h.changes)s[i]=v;
+  }
+  const level=Math.max(1,...steps.map(h=>h.level));
+  const score=steps.reduce((sum,h,i)=>sum+[0,1,4,12][h.level]+(i>0&&h.level>steps[i-1].level?2:0),0);
+  return {steps,solution:s,solved:valid(m,s),level,score};
+}
+
+export function trace(m,initial=blank(m)) {
+  return logicalTrace(m,initial,true);
+}
 export function assist(m,s,clue,vertex){for(;;){const h=checkedLocal(m,s,basic(m,s,r=>r.kind==='cell'?clue:vertex));if(!h||h.conflict)return;for(const [i,v]of h.changes)s[i]=v}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function oriented(m,s){
@@ -227,9 +290,9 @@ export function generate(n=6,history=[],requested=0){
     inside[Math.random()*inside.length|0]=true;
     for(let k=0;k<n*n*7;k++){const i=Math.random()*inside.length|0;inside[i]=!inside[i];if(!valid(full,boundary()))inside[i]=!inside[i]}
     const s=boundary();const clues=full.cells.map(es=>es.reduce((a,e)=>a+s[e],0));if(clues.includes(4)||s.filter(x=>x===1).length<n*3)continue;
-    if(fastExact(model(n,n,clues)).answers.length!==1)continue;
+    const initial=model(n,n,clues);if(!logicalTrace(initial,blank(initial),false).solved)continue;
     const keep = Math.random()<0.45 ? Math.floor(n*n*(0.45+Math.random()*0.5)) : 0;
-    for(const i of shuffle([...clues.keys()])){if(clues.filter(v=>v>=0).length<=keep)break;const old=clues[i];clues[i]=-1;const m=model(n,n,clues);if(fastExact(m).answers.length!==1||exact(m).answers.length!==1)clues[i]=old}
+    for(const i of shuffle([...clues.keys()])){if(clues.filter(v=>v>=0).length<=keep)break;const old=clues[i];clues[i]=-1;const m=model(n,n,clues);if(!logicalTrace(m,blank(m),false).solved)clues[i]=old}
     const m=model(n,n,clues),verified=exact(m);if(verified.answers.length!==1||verified.answers[0].some((v,i)=>v!==s[i]))continue;const log=trace(m);if(!log.solved||requested&&log.level!==requested)continue;
     const variants=oriented(m,s),signature=variants.slice().sort()[0];
     if(history.some(old=>variants.some(v=>{const [a,b]=v.split('|'),[c,d]=old.split('|');if(b.length!==d.length)return false;return [...b].filter((x,i)=>x!==d[i]).length<Math.max(5,n)||a===c})))continue;

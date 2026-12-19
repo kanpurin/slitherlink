@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { generate, model, exact, trace, assist, blank, valid } from './engine.mjs';
+import { generate, model, exact, trace, hint, assist, blank, valid } from './engine.mjs';
 import { Slitherlink } from './verified.mjs';
 
 const { solveFlat, certificateFlat, answerFlat, localPatternFlat } = Slitherlink.Verified;
@@ -29,6 +29,7 @@ function auditPuzzle(size) {
   const log = trace(m);
   assert(log.solved);
   for (const h of log.steps) {
+    assert(h.level<=3 && !["連鎖矛盾","背理法（完全探索）"].includes(h.name));
     methods.set(h.name, (methods.get(h.name) || 0) + 1);
     for (const [i, v] of h.changes) assert.equal(v, puzzle.solution[i]);
   }
@@ -48,8 +49,8 @@ for (const size of [5, 6, 7]) {
   console.log(size, { generationMs: metrics('generationMs'), exactMs: metrics('exactMs'),
     levels: runs.map(r => r.level) });
 }
-for (let i = 0; methods.size < 6 && i < 24; i++) auditPuzzle(5 + i % 2);
-assert.equal(methods.size, 6, 'all six hint methods must occur on generated puzzles');
+for (let i = 0; methods.size < 5 && i < 24; i++) auditPuzzle(5 + i % 2);
+assert.equal(methods.size, 5, 'all five direct hint methods must occur on generated puzzles');
 console.log('Method coverage:', Object.fromEntries(methods));
 
 for (let i = 0; i < 30; i++) {
@@ -69,6 +70,13 @@ for (let i = 0; i < 30; i++) {
   for (const answer of dpll) assert(valid(m, answer.map(Number)));
 }
 
+// Unique puzzles on which the supported direct methods stall must not receive
+// a hidden exhaustive-search or contradiction-chain hint.
+const stalled = model(5, 5, [-1,1,2,2,-1,-1,-1,2,-1,-1,2,2,-1,3,2,1,1,-1,-1,-1,-1,0,0,1,1]);
+assert.equal(exact(stalled).answers.length, 1);
+const partialTrace = trace(stalled);
+assert(!partialTrace.solved);
+assert.equal(hint(stalled, partialTrace.solution), null);
 const impossible = model(1, 1, [0]);
 const single = model(1, 1, [-1]);
 const multiple = model(2, 2, [-1,-1,-1,-1]);
