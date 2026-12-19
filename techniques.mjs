@@ -211,7 +211,7 @@ export function colorHint(m,s,verify) {
     return {name:'内外の色分け',level:3,changes:[[i,v]],scope:path.edges,
       colors:colors.slice(0,m.cells.length).map((color,j)=>groups[j]===groups[a]?color:-1),
       colorLegend:absolute?'青＝外側、橙＝内側':'青・橙＝互いに異なる側（内外はまだ未確定）',
-      text:faceName(m,a)+'から'+faceName(m,b)+'へ、青く強調した確定済みの辺をたどります。×を越えても側は同じ、線を越えると側が入れ替わります。この経路は線を'+crosses+'回越えるので、両側は'+(v?'反対':'同じ')+'の色です。したがって、赤い'+edgeName(m,i)+'は'+(v?'線':'×')+'になります。'};
+      text:faceName(m,a)+'から'+faceName(m,b)+'へ、青く強調した確定済みの辺をたどります。×を越えても側は同じ、線を越えると側が入れ替わります。この経路は線を'+crosses+'回越えるので、両側は'+(v?'反対の色':'同じ色')+'です。したがって、赤い'+edgeName(m,i)+'は'+(v?'線':'×')+'になります。'};
   }
   return null;
 }
