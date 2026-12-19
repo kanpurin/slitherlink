@@ -43,7 +43,7 @@ function closingTwoThrees(m,s,a,b,edge,verify) {
       if(m.vertices[v].filter(i=>trial[i]===1).length>2){cert.push([0,v]);break}
       for(const i of m.vertices[v])if(trial[i]===-1){cert.push([1,v,i,0]);trial[i]=0}
     }
-    if(cert.at(-1)?.[0]!==0){
+    if(cert[cert.length-1]?.[0]!==0){
       const side=s.map((_,i)=>set.has(i)?1:0);
       if(anotherLine)cert.push([4,...side]);
       else cert.push([5,...side],[0,unsatisfied]);

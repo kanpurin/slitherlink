@@ -1,3 +1,4 @@
+import { runPuzzleJob } from './jobs.mjs';
 import { edgeName } from './techniques.mjs';
 import {model,blank,valid,hint,applyAuto} from './engine.mjs';
 const root=document.querySelector('#app'),solver=location.pathname.endsWith('solver.html'),$=id=>document.getElementById(id);
@@ -16,7 +17,7 @@ ${solver?'<form id="form"><label for="input">盤面を入力</label><p>1行に1�
 <details><summary>ルール・操作方法</summary><p>点と点を結ぶ線で一つの閉じた輪を作ります。数字はそのマスを囲む線の本数です。輪は交差・分岐できません。</p><p>辺をタップして線、ダブルタップまたは右クリックで×。ドラッグで連続入力。線・×モードも選択できます。</p><p>内側（橙）・外側（青）モードではマスをタップして色を付けます。同じ色をタップすると消え、ドラッグで連続して塗れます。補助をオンにすると、同じ色の間は×、反対色の間は線として相互に確定できます。</p></details>
 <details id="proof"><summary>論理的な推論ログ</summary><ol id="proofList"></ol></details>
 <footer><a href="./${solver?'index':'solver'}.html">${solver?'ゲームに戻る':'盤面を入力して解く'}</a> · <a href="https://github.com/kanpurin/slitherlink">GitHub</a> · <a href="./LICENSE">Apache-2.0</a></footer>`;
-let m,state=[],faceState=[],colorConflict=false,undo=[],current=null,puzzle=null,mode=1,worker=null,ready=null,waiting=false,serial=0,drag=null,lastTap=null,answer=null;
+let m,state=[],faceState=[],colorConflict=false,undo=[],current=null,puzzle=null,mode=1,worker=null,fallbackTimer=null,fallbackMode=false,ready=null,waiting=false,serial=0,drag=null,lastTap=null,answer=null;
 let past=[];try{past=JSON.parse(localStorage.getItem('slitherlink-history')||'[]')}catch{}
 const labels=['','初級','中級','上級'];
 const blankFaces=m=>Array(m.rows*m.cols).fill(-1);
@@ -189,13 +190,98 @@ function displayLog(steps){
   $('proofList').append(li);
  }
 }function load(p){puzzle=p;m=model(p.n,p.n,p.clues);state=blank(m);faceState=blankFaces(m);colorConflict=false;undo=[];lastTap=null;drag=null;close();auto();$('difficulty').textContent=labels[p.level];$('difficulty').title='推論スコア '+p.score;displayLog(p.steps);render();past.push(p.signature);past=past.slice(-128);try{localStorage.setItem('slitherlink-history',JSON.stringify(past))}catch{}}
-function request(){worker?.terminate();worker=new Worker('./worker.mjs',{type:'module'});const n=+$('size').value;ready=null;worker.onmessage=({data})=>{if(data.error){$('status').textContent=data.error;return}ready=data.puzzle;if(waiting){waiting=false;load(ready);$('new').disabled=false;request()}};worker.postMessage({type:'generate',n,history:past,level:0})}
-function next(){if(ready){load(ready);request()}else{waiting=true;$('new').disabled=true;$('status').textContent='問題を生成中…'}}
-if(!solver){$('new').onclick=next;$('size').onchange=()=>{request();next()};$('new').disabled=true;waiting=true;request()}
+function stopJob(){
+ serial++;
+ worker?.terminate();
+ worker=null;
+ if(fallbackTimer!==null)clearTimeout(fallbackTimer);
+ fallbackTimer=null;
+}
+function startJob(job,onResult){
+ stopJob();
+ const id=serial;
+ let fellBack=false;
+ const complete=data=>{
+   if(id!==serial)return;
+   worker?.terminate();worker=null;
+   fallbackTimer=null;
+   onResult(data);
+ };
+ const onFallback=event=>{
+   if(id!==serial||fellBack)return;
+   fellBack=true;
+   if(event?.preventDefault)event.preventDefault();
+   worker?.terminate();worker=null;
+   fallbackMode=true;
+   // Keep the UI responsive when background workers are unavailable.
+   if(job.type==='generate'&&!waiting)return;
+   $('status').textContent='互換モードで計算中…';
+   fallbackTimer=setTimeout(()=>{
+     if(id!==serial)return;
+     fallbackTimer=null;
+     complete(runPuzzleJob(job));
+   },20);
+ };
+ if(fallbackMode){onFallback();return}
+ try{
+   worker=typeof __SLITHERLINK_WORKER_URL__!=='undefined'
+     ?new Worker(__SLITHERLINK_WORKER_URL__)
+     :new Worker('./worker.mjs',{type:'module'});
+   worker.onmessage=({data})=>data.error?onFallback():complete(data);
+   worker.onerror=onFallback;
+   worker.onmessageerror=onFallback;
+   worker.postMessage(job);
+ }catch(error){onFallback(error)}
+}
+function request(){
+ const n=+$('size').value;
+ ready=null;
+ startJob({type:'generate',n,history:past,level:0},data=>{
+   if(data.error){
+     waiting=false;
+     $('new').disabled=false;
+     $('status').textContent='問題を生成できませんでした。「新しい問題」で再試行できます。';
+     return;
+   }
+   ready=data.puzzle;
+   if(waiting){
+     waiting=false;
+     load(ready);
+     $('new').disabled=false;
+     request();
+   }
+ });
+}
+function next(){
+ if(ready){load(ready);request();return}
+ waiting=true;
+ $('new').disabled=true;
+ $('status').textContent='問題を生成中…';
+ if(!worker&&fallbackTimer===null)request();
+}
+if(!solver){
+ $('new').onclick=next;
+ $('size').onchange=()=>{
+   waiting=true;ready=null;
+   $('new').disabled=true;
+   $('status').textContent='問題を生成中…';
+   request();
+ };
+ $('new').disabled=true;waiting=true;
+ $('status').textContent='問題を生成中…';
+ request();
+}
 else {
  $('difficulty').textContent='自由入力';$('new').onclick=()=>{if(!answer)return;save();state=answer.slice();finish()};
- $('cancel').onclick=()=>{worker?.terminate();$('solverStatus').textContent='中止しました。'};
+ $('cancel').onclick=()=>{stopJob();$('solverStatus').textContent='中止しました。'};
  $('form').onsubmit=e=>{e.preventDefault();const rows=$('input').value.trim().split(/\r?\n/).map(s=>s.replace(/\s/g,''));if(!rows.length||!rows[0].length||rows.some(r=>r.length!==rows[0].length||!/^[.0-3]+$/.test(r))){$('solverStatus').textContent='長方形の盤面を . と 0〜3 で入力してください。';return}
- const clues=rows.flatMap(r=>[...r].map(c=>c==='.'?-1:+c));m=model(rows.length,rows[0].length,clues);state=blank(m);faceState=blankFaces(m);colorConflict=false;undo=[];lastTap=null;drag=null;answer=null;close();auto();render();$('solverStatus').textContent='探索中…';worker?.terminate();worker=new Worker('./worker.mjs',{type:'module'});worker.onmessage=({data})=>{if(data.error){$('solverStatus').textContent=data.error;return}const a=data.result.answers;$('solverStatus').textContent=['解なし','唯一解','複数解'][a.length];answer=a[0];displayLog(data.log.steps);if(answer){state=answer.slice();finish()}};worker.postMessage({type:'solve',rows:m.rows,cols:m.cols,clues});
+ const clues=rows.flatMap(r=>[...r].map(c=>c==='.'?-1:+c));m=model(rows.length,rows[0].length,clues);state=blank(m);faceState=blankFaces(m);colorConflict=false;undo=[];lastTap=null;drag=null;answer=null;close();auto();render();$('solverStatus').textContent='探索中…';
+ startJob({type:'solve',rows:m.rows,cols:m.cols,clues},data=>{
+   if(data.error){$('solverStatus').textContent='探索できませんでした。入力を確認して再試行してください。';return}
+   const a=data.result.answers;
+   $('solverStatus').textContent=['解なし','唯一解','複数解'][a.length];
+   answer=a[0];displayLog(data.log.steps);
+   if(answer){state=answer.slice();finish()}
+ });
  };
 }

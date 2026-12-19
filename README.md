@@ -1,13 +1,13 @@
 # スリザーリンク
 
-「ほしのパズル」と同じシリーズのブラウザゲーム。静的な ES modules を使い、盤面をサーバーへ送信せずに生成・探索・推論します。
+「ほしのパズル」と同じシリーズのブラウザゲーム。盤面をサーバーへ送信せず、ブラウザで生成・探索・推論します。配信用は Safari 14 / iOS 14 以降に対応するよう、アプリと通常の Web Worker をそれぞれ単体の JavaScript バンドルにしています。
 
 - ゲーム: https://kanpurin.github.io/slitherlink/
 - 任意盤面ソルバー: https://kanpurin.github.io/slitherlink/solver.html
 
 ## 実行・検証
 
-HTTP サーバーでこのディレクトリを配信し、index.html を開きます。solver.html では長方形盤面（数字 0〜3、空白 .）を入力できます。ビルド済みの verified.mjs を同梱しているため、ブラウザでは Lean や Node.js をインストールする必要はありません。
+HTTP サーバーでこのディレクトリを配信し、index.html を開きます。solver.html では長方形盤面（数字 0〜3、空白 .）を入力できます。Lean生成コードを含むビルド済みの app.bundle.js と worker.bundle.js を同梱しているため、ブラウザでは Lean や Node.js をインストールする必要はありません。配信ファイルには内容に応じたバージョンを指定し、Web Worker を起動できない環境では互換モードで計算します。
 
 ```sh
 npm ci
@@ -15,6 +15,12 @@ npm run audit
 ```
 
 監査では、各サイズの問題生成・唯一解・推論ログ・自動補助、名前付き解法・角の線数の連鎖・数字と内外の色分けの出題、2×2盤面の直接全列挙との照合、改ざんした証明書の拒否を検査します。
+WebKit の iPhone 13 相当のモバイル表示で、起動、タッチ入力、自動補助、Undo、ヒント、Worker 起動不可時の互換モード、スクリプト読み込み失敗時の案内をテストできます。
+
+```sh
+npx playwright install webkit
+npm run audit:mobile
+```
 
 ## 手動の内外色分け
 
@@ -103,7 +109,7 @@ npm run regenerate
 npm run audit
 ```
 
-regenerate は Lean の全証明を警告もエラーとして検証し、定理の公理一覧を出力します。次に leanfran で generated/Verified.ts を生成し、esbuild でブラウザ用の verified.mjs にバンドルします。実際のゲーム・Web Worker・ソルバーページはこのバンドルを import します。CI は再生成したファイルがリポジトリのファイルと一致することも確認します。
+regenerate は Lean の全証明を警告もエラーとして検証し、定理の公理一覧を出力します。次に leanfran で generated/Verified.ts を生成し、esbuild で verified.mjs にバンドルします。ブラウザ配信用に app.bundle.js と worker.bundle.js へ依存コードを含め、HTMLから参照するバージョンを更新します。CI は再生成したファイルがリポジトリのファイルと一致すること、iPhone相当のWebKitで利用できることも確認します。
 
 Windows では leanfran 0.17.0 のソースから leanfran CLI をビルドし、LEANFRAN_CLI に実行ファイルのパスを設定してください。Linux では npm パッケージが対応バイナリを取得します。
 

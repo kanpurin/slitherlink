@@ -1,1 +1,14 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>スリザーリンク ソルバー</title><link rel="stylesheet" href="./styles.css"></head><body><main id="app" class="solver"></main><script type="module" src="./app.mjs"></script></body></html>
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スリザーリンク ソルバー</title><link rel="stylesheet" href="./styles.css">
+</head><body>
+<main id="app" class="solver">
+  <header><span class="brand">◇</span><h1>スリザーリンク ソルバー</h1></header>
+  <p id="startup-status" role="status">アプリを読み込んでいます…</p>
+  <button id="startup-retry" type="button">再読み込み</button>
+  <noscript>JavaScriptを有効にしてから再読み込みしてください。</noscript>
+</main>
+<script defer src="./startup.js"></script>
+<script id="app-script" defer src="./app.bundle.js?v=d1113be5ace4a39f"></script>
+</body></html>

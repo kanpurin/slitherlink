@@ -5,12 +5,14 @@
   "scripts": {
     "audit": "node audit.mjs",
     "regenerate": "node scripts/regenerate.mjs && npm run bundle",
-    "bundle": "esbuild generated/Verified.ts --bundle --format=esm --outfile=verified.mjs"
+    "bundle": "esbuild generated/Verified.ts --bundle --format=esm --outfile=verified.mjs && node scripts/build-browser.mjs",
+    "audit:mobile": "node scripts/audit-mobile.mjs"
   },
   "dependencies": {
     "leanfran": "0.17.0"
   },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "esbuild": "0.25.12",
+    "playwright": "1.66.1"
   }
 }

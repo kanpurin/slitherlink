@@ -94,7 +94,7 @@ export function sectorHint(m,s,verify) {
     const last=new Map();
     for(const f of chosen){if(f.ids.length===2)last.set(f.ids.join(','),{ids:f.ids,counts:f.counts})}
     const firstThree=chosen.find(f=>m.rules[f.rule].kind==='cell'&&m.rules[f.rule].counts[0]===3);
-    const endRule=m.rules[chosen.at(-1).rule];
+    const endRule=m.rules[chosen[chosen.length-1].rule];
     const startCell=firstThree?m.rules[firstThree.rule].scope:-1;
     const dr=Math.floor(endRule.scope/m.cols)-Math.floor(startCell/m.cols),dc=endRule.scope%m.cols-startCell%m.cols;
     const isThreeChain=diagonal&&firstThree&&endRule.kind==='cell'&&endRule.counts[0]===3&&
