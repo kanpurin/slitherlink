@@ -26067,6 +26067,30 @@ function l_Slitherlink_Verified_colorCountFlat__tc(x_1, x_2, x_3, x_4, x_5, x_6,
 function l_Slitherlink_Verified_colorCountFlat(x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, x_10, x_11) {
   return lean_unbox(lean_trampoline(l_Slitherlink_Verified_colorCountFlat__tc(x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, x_10, x_11)));
 }
+function l_Slitherlink_Verified_colorXor(x_1, x_2) {
+  switch (x_2) {
+    case 0: {
+      return x_1;
+    }
+    case 1: {
+      switch (x_1) {
+        case 0: {
+          return x_2;
+        }
+        case 1: {
+          const x_3 = 0;
+          return x_3;
+        }
+        default: {
+          throw new Error("no matching case");
+        }
+      }
+    }
+    default: {
+      throw new Error("no matching case");
+    }
+  }
+}
 var $d0 = natDesc;
 var $d1 = listDesc(listDesc(natDesc));
 var $d2 = listDesc(natDesc);
@@ -26122,6 +26146,10 @@ function Slitherlink$Verified$colorCountFlat(n, vs, ids, nums, marks, pairs, bit
   return toTs($d4, l_Slitherlink_Verified_colorCountFlat(toLean($d0, n, "n"), toLean($d1, vs, "vs"), toLean($d1, ids, "ids"), toLean($d2, nums, "nums"), toLean($d2, marks, "marks"), toLean($d1, pairs, "pairs"), toLean($d5, bits, "bits"), toLean($d6, cuts, "cuts"), toLean($d0, clue, "clue"), toLean($d0, i, "i"), lean_unbox(toLean($d4, v, "v"))));
 }
 leanName(Slitherlink$Verified$colorCountFlat, "Slitherlink.Verified.colorCountFlat");
+function Slitherlink$Verified$colorXor(a, b) {
+  return toTs($d4, l_Slitherlink_Verified_colorXor(lean_unbox(toLean($d4, a, "a")), lean_unbox(toLean($d4, b, "b"))));
+}
+leanName(Slitherlink$Verified$colorXor, "Slitherlink.Verified.colorXor");
 var Slitherlink = {
   Verified: {
     solveFlat: Slitherlink$Verified$solveFlat,
@@ -26135,7 +26163,8 @@ var Slitherlink = {
     refuteFlat: Slitherlink$Verified$refuteFlat,
     parityFlat: Slitherlink$Verified$parityFlat,
     sectorFlat: Slitherlink$Verified$sectorFlat,
-    colorCountFlat: Slitherlink$Verified$colorCountFlat
+    colorCountFlat: Slitherlink$Verified$colorCountFlat,
+    colorXor: Slitherlink$Verified$colorXor
   }
 };
 export {

@@ -24733,6 +24733,31 @@ function l_Slitherlink_Verified_colorCountFlat(x_1: Obj, x_2: Obj, x_3: Obj, x_4
   return L.lean_unbox(L.lean_trampoline(l_Slitherlink_Verified_colorCountFlat__tc(x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9, x_10, x_11)))
 }
 
+function l_Slitherlink_Verified_colorXor(x_1: number, x_2: number): number {
+  switch (x_2) {
+    case 0: {
+      return x_1
+    }
+    case 1: {
+      switch (x_1) {
+        case 0: {
+          return x_2
+        }
+        case 1: {
+          const x_3: number = 0
+          return x_3
+        }
+        default: {
+          throw new Error("no matching case")
+        }
+      }
+    }
+    default: {
+      throw new Error("no matching case")
+    }
+  }
+}
+
 
 const $d0: L.TypeDesc<bigint> = L.natDesc
 const $d1: L.TypeDesc<bigint[][]> = L.listDesc(L.listDesc(L.natDesc))
@@ -24820,6 +24845,12 @@ function Slitherlink$Verified$colorCountFlat(n: bigint | number, vs: readonly (r
 }
 L.leanName(Slitherlink$Verified$colorCountFlat, "Slitherlink.Verified.colorCountFlat")
 
+/** Lean `Slitherlink.Verified.colorXor : Bool → Bool → Bool`. */
+function Slitherlink$Verified$colorXor(a: boolean, b: boolean): boolean {
+  return L.toTs($d4, l_Slitherlink_Verified_colorXor(L.lean_unbox(L.toLean($d4, a, "a")), L.lean_unbox(L.toLean($d4, b, "b"))))
+}
+L.leanName(Slitherlink$Verified$colorXor, "Slitherlink.Verified.colorXor")
+
 export const Slitherlink: {
   readonly Verified: {
     readonly solveFlat: typeof Slitherlink$Verified$solveFlat
@@ -24834,6 +24865,7 @@ export const Slitherlink: {
     readonly parityFlat: typeof Slitherlink$Verified$parityFlat
     readonly sectorFlat: typeof Slitherlink$Verified$sectorFlat
     readonly colorCountFlat: typeof Slitherlink$Verified$colorCountFlat
+    readonly colorXor: typeof Slitherlink$Verified$colorXor
   }
 } = {
   Verified: {
@@ -24849,6 +24881,7 @@ export const Slitherlink: {
     parityFlat: Slitherlink$Verified$parityFlat,
     sectorFlat: Slitherlink$Verified$sectorFlat,
     colorCountFlat: Slitherlink$Verified$colorCountFlat,
+    colorXor: Slitherlink$Verified$colorXor,
   },
 }
 

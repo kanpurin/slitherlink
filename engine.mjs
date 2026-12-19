@@ -1,5 +1,5 @@
 import { sectorHint } from './sectors.mjs';
-import { specialHint, colorHint, colorCountHint, cellName, vertexName, edgeName } from './techniques.mjs';
+import { specialHint, colorHint, colorCountHint, colorAssist, cellName, vertexName, edgeName } from './techniques.mjs';
 import { Slitherlink } from './verified.mjs';
 const { solveFlat, certificateFlat, answerFlat, localPatternFlat, localFlat, cutFlat, refuteFlat } = Slitherlink.Verified;
 export function model(rows, cols, clues) {
@@ -304,6 +304,27 @@ export function trace(m,initial=blank(m)) {
   return logicalTrace(m,initial,true);
 }
 export function assist(m,s,clue,vertex){for(;;){const h=checkedLocal(m,s,basic(m,s,r=>r.kind==='cell'?clue:vertex));if(!h||h.conflict)return;for(const [i,v]of h.changes)s[i]=v}}
+
+// Run the independent assistants to a fixed point. A contradiction between
+// known colors and edges leaves the pre-assistance board intact.
+export function applyAuto(m,edges,faces,{clue=false,vertex=false,edgesFromColors=false,colorsFromEdges=false}={}) {
+  const nextEdges=edges.slice(),nextFaces=faces.slice();
+  const unknown=()=>nextEdges.filter(v=>v===-1).length+nextFaces.filter(v=>v===-1).length;
+  const start=unknown();
+  let before;
+  do{
+    before=unknown();
+    if(clue||vertex)assist(m,nextEdges,clue,vertex);
+    const result=colorAssist(m,nextEdges,nextFaces,edgesFromColors,colorsFromEdges);
+    if(result.conflict)return {changed:false,conflict:true};
+  }while(unknown()<before);
+  const changed=unknown()<start;
+  if(changed){
+    nextEdges.forEach((v,i)=>edges[i]=v);
+    nextFaces.forEach((v,i)=>faces[i]=v);
+  }
+  return {changed,conflict:false};
+}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function oriented(m,s){
   const n=m.rows, maps=[];

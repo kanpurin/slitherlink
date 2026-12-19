@@ -1,5 +1,5 @@
 import { Slitherlink } from './verified.mjs';
-const { localFlat, refuteFlat, parityFlat, colorCountFlat } = Slitherlink.Verified;
+const { localFlat, refuteFlat, parityFlat, colorCountFlat, colorXor } = Slitherlink.Verified;
 
 const marks = s => s.map(v => v + 1);
 const opposite = [1,0,3,2]; // top, bottom, left, right
@@ -293,5 +293,39 @@ export function colorCountHint(m,s,verify) {
     }
   }
   return null;
+}
+
+// The outside of the rectangle is always color 0. Each known edge/color
+// determines the third member of the relation edge = colorA XOR colorB.
+// Existing marks are never overwritten; a conflicting transaction is rejected.
+export function colorAssist(m,edges,faces,edgesFromColors,colorsFromEdges) {
+  if(!edgesFromColors&&!colorsFromEdges)return {changed:false,conflict:false};
+  const graph=dual(m),nextEdges=edges.slice(),nextFaces=faces.slice();
+  const read=i=>i===graph.outside?0:nextFaces[i];
+  const xor=(a,b)=>Number(colorXor(Boolean(a),Boolean(b)));
+  let any=false,changed;
+  do{
+    changed=false;
+    for(let i=0;i<graph.faces.length;i++){
+      const [a,b]=graph.faces[i],ca=read(a),cb=read(b),edge=nextEdges[i];
+      if(ca!==-1&&cb!==-1){
+        const v=xor(ca,cb);
+        if(edge!==-1&&edge!==v)return {changed:false,conflict:true};
+        if(edgesFromColors&&edge===-1){nextEdges[i]=v;changed=true}
+      }else if(colorsFromEdges&&edge!==-1){
+        if(ca!==-1&&cb===-1&&b!==graph.outside){
+          nextFaces[b]=xor(ca,edge);changed=true;
+        }else if(cb!==-1&&ca===-1&&a!==graph.outside){
+          nextFaces[a]=xor(cb,edge);changed=true;
+        }
+      }
+    }
+    any ||= changed;
+  }while(changed);
+  if(any){
+    nextEdges.forEach((v,i)=>edges[i]=v);
+    nextFaces.forEach((v,i)=>faces[i]=v);
+  }
+  return {changed:any,conflict:false};
 }
 export { cellName, vertexName, edgeName };

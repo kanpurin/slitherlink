@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { generate, model, exact, trace, hint, assist, blank, valid } from './engine.mjs';
+import { generate, model, exact, trace, hint, assist, applyAuto, blank, valid } from './engine.mjs';
 import { Slitherlink } from './verified.mjs';
 import { specialHint, colorHint, colorCountHint } from './techniques.mjs';
 import { sectorHint } from './sectors.mjs';
@@ -174,4 +174,51 @@ assert(!certificateFlat(...args, [result,result], []));
 assert(!certificateFlat(...args, [], [[0, 999]]));
 assert(localPatternFlat([0,1,2,3], [0], [0,0,0,0], 2, false));
 assert(!localPatternFlat([0,1,2,3], [0], [0,0,0,0], 2, true));
-console.log('All audits passed, including brute force comparison and forged certificates.');
+
+// Color and edge assistants are independent and exchange deductions only
+// when enabled. Exterior color is always 0.
+{
+  const m=model(1,2,[-1,-1]),edges=blank(m),faces=[1,0];
+  assert.deepEqual(applyAuto(m,edges,faces),{changed:false,conflict:false});
+  assert(edges.every(v=>v===-1));
+  assert(applyAuto(m,edges,faces,{edgesFromColors:true}).changed);
+  assert.deepEqual(edges,[1,0,1,0,1,1,0]);
+  assert.deepEqual(faces,[1,0]);
+}
+{
+  const m=model(1,3,[-1,-1,-1]),edges=blank(m),faces=[-1,-1,-1];
+  // Vertical edges: outside → inside → same → outside.
+  edges[6]=1;edges[7]=0;edges[8]=1;
+  const before=edges.slice();
+  assert(applyAuto(m,edges,faces,{colorsFromEdges:true}).changed);
+  assert.deepEqual(faces,[1,1,0]);
+  assert.deepEqual(edges,before);
+  assert(applyAuto(m,edges,faces,{edgesFromColors:true,colorsFromEdges:true}).changed);
+  assert.deepEqual(edges,[1,1,0,1,1,0,1,0,1,0]);
+}
+{
+  const m=model(1,2,[0,-1]),edges=blank(m),faces=[-1,-1];
+  assert(applyAuto(m,edges,faces,{clue:true,colorsFromEdges:true}).changed);
+  assert.deepEqual(faces,[0,0]);
+  assert.equal(edges[1],-1); // color → edge is still off
+  assert(applyAuto(m,edges,faces,{edgesFromColors:true,colorsFromEdges:true}).changed);
+  assert(edges.every(v=>v===0));
+}
+{
+  const m=model(1,1,[-1]),edges=blank(m),faces=[1];
+  edges[0]=0; // Explicit outside boundary cross conflicts with manual inside.
+  const before=edges.slice();
+  assert.deepEqual(applyAuto(m,edges,faces,{edgesFromColors:true,colorsFromEdges:true}),
+    {changed:false,conflict:true});
+  assert.deepEqual(edges,before);
+  assert.deepEqual(faces,[1]);
+}
+{
+  // With neither outside anchor nor a manual color, even a known interior
+  // edge cannot identify an absolute color.
+  const m=model(2,2,[-1,-1,-1,-1]),edges=blank(m),faces=Array(4).fill(-1);
+  edges[2]=1;
+  assert(!applyAuto(m,edges,faces,{colorsFromEdges:true}).changed);
+  assert(faces.every(v=>v===-1));
+}
+console.log('All audits passed, including brute force comparison, forged certificates, and color assistants.');

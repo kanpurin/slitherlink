@@ -1,5 +1,5 @@
 import { edgeName } from './techniques.mjs';
-import {model,blank,valid,hint,assist,trace} from './engine.mjs';
+import {model,blank,valid,hint,applyAuto} from './engine.mjs';
 const root=document.querySelector('#app'),solver=location.pathname.endsWith('solver.html'),$=id=>document.getElementById(id);
 root.innerHTML=`<header><span class="brand">◇</span><h1>スリザーリンク${solver?' ソルバー':''}</h1><span id="difficulty" class="badge">準備中</span></header>
 <p class="intro">数字の周りに線を引き、ひとつの輪を作りましょう。</p>
@@ -10,11 +10,13 @@ ${solver?'<form id="form"><label for="input">盤面を入力</label><p>1行に1�
 <div class="actions"><button id="hint" aria-expanded="false" aria-controls="hintPanel">ヒント</button><button id="new" class="primary">${solver?'解答を表示':'新しい問題'}</button></div>
 <label class="option"><input type="checkbox" id="auto">数字から確定する辺を自動補助</label>
 <label class="option"><input type="checkbox" id="autoVertex">頂点から確定する辺を自動補助</label>
+<label class="option"><input type="checkbox" id="autoEdgesFromColors">色分けから線・×を自動確定</label>
+<label class="option"><input type="checkbox" id="autoColorsFromEdges">線・×から内外の色を自動確定</label>
 <section id="hintPanel" hidden><p id="hintText"></p><p id="hintColors" class="hint-colors" hidden></p><ol id="hintCases" class="hint-cases" hidden></ol><button id="apply">反映する</button> <button id="closeHint">閉じる</button></section>
-<details><summary>ルール・操作方法</summary><p>点と点を結ぶ線で一つの閉じた輪を作ります。数字はそのマスを囲む線の本数です。輪は交差・分岐できません。</p><p>辺をタップして線、ダブルタップまたは右クリックで×。ドラッグで連続入力。線・×モードも選択できます。</p><p>内側（橙）・外側（青）モードではマスをタップして色を付けます。同じ色をタップすると消え、ドラッグで連続して塗れます。</p></details>
+<details><summary>ルール・操作方法</summary><p>点と点を結ぶ線で一つの閉じた輪を作ります。数字はそのマスを囲む線の本数です。輪は交差・分岐できません。</p><p>辺をタップして線、ダブルタップまたは右クリックで×。ドラッグで連続入力。線・×モードも選択できます。</p><p>内側（橙）・外側（青）モードではマスをタップして色を付けます。同じ色をタップすると消え、ドラッグで連続して塗れます。補助をオンにすると、同じ色の間は×、反対色の間は線として相互に確定できます。</p></details>
 <details id="proof"><summary>論理的な推論ログ</summary><ol id="proofList"></ol></details>
 <footer><a href="./${solver?'index':'solver'}.html">${solver?'ゲームに戻る':'盤面を入力して解く'}</a> · <a href="https://github.com/kanpurin/slitherlink">GitHub</a> · <a href="./LICENSE">Apache-2.0</a></footer>`;
-let m,state=[],faceState=[],undo=[],current=null,puzzle=null,mode=1,worker=null,ready=null,waiting=false,serial=0,drag=null,lastTap=null,answer=null;
+let m,state=[],faceState=[],colorConflict=false,undo=[],current=null,puzzle=null,mode=1,worker=null,ready=null,waiting=false,serial=0,drag=null,lastTap=null,answer=null;
 let past=[];try{past=JSON.parse(localStorage.getItem('slitherlink-history')||'[]')}catch{}
 const labels=['','初級','中級','上級'];
 const blankFaces=m=>Array(m.rows*m.cols).fill(-1);
@@ -54,13 +56,20 @@ function render(){
  $('board').classList.toggle('color-input',colorMode());
  $('board').innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-label="スリザーリンク盤面">${parts.join('')}</svg>`;
  $('remaining').textContent='線 '+state.filter(x=>x===1).length+' 本';
- const done=valid(m,state.map(v=>v===1?1:0));$('status').textContent=done?'クリア！ おめでとうございます。':colorMode()?'マスをタップ・ドラッグして色分け。同じ色をタップすると消去。':'タップで線、ダブルタップで×';
+ const done=valid(m,state.map(v=>v===1?1:0));$('status').textContent=colorConflict?'線・×と内外の色に矛盾があります。':done?'クリア！ おめでとうございます。':colorMode()?'マスをタップ・ドラッグして色分け。同じ色をタップすると消去。':'タップで線、ダブルタップで×';
  $('undo').disabled=!undo.length;$('hint').disabled=done;
 }
 function close(){current=null;$('hintPanel').hidden=true;$('hint').setAttribute('aria-expanded','false')}
-function auto(){assist(m,state,$('auto').checked,$('autoVertex').checked)}
+function auto(){
+ if(!m)return;
+ const result=applyAuto(m,state,faceState,{
+   clue:$('auto').checked,vertex:$('autoVertex').checked,
+   edgesFromColors:$('autoEdgesFromColors').checked,colorsFromEdges:$('autoColorsFromEdges').checked,
+ });
+ colorConflict=result.conflict;
+}
 function save(){
- undo.push({edges:state.slice(),faces:faceState.slice()});
+ undo.push({edges:state.slice(),faces:faceState.slice(),colorConflict});
  lastTap=null;
  close();
 }
@@ -87,10 +96,10 @@ $('board').addEventListener('pointerdown',e=>{
  e.preventDefault();
  const id=+i;
  if(!isFace&&lastTap&&lastTap.i===id&&performance.now()-lastTap.time<320){
-   state=lastTap.before.slice();lastTap=null;close();
+   state=lastTap.before.edges.slice();faceState=lastTap.before.faces.slice();lastTap=null;close();
    mark(id,state[id]===0?-1:0);finish();return;
  }
- const before=state.slice();
+ const before={edges:state.slice(),faces:faceState.slice()};
  save();
  const selected=isFace?colorValue():mode;
  const value=(isFace?faceState:state)[id]===selected?-1:selected;
@@ -111,7 +120,7 @@ function end(e){
  const isFace=drag.kind==='face';
  lastTap=!isFace&&!drag.moved&&e.type==='pointerup'?{i:drag.start,time:performance.now(),before:drag.before}:null;
  drag=null;
- if(isFace)render();else finish();
+ finish();
 }
 $('board').addEventListener('pointerup',end);
 $('board').addEventListener('pointercancel',end);
@@ -121,7 +130,7 @@ $('board').addEventListener('contextmenu',e=>{
  if(colorMode()){
    const i=e.target.closest('[data-face]')?.dataset.face;
    if(i==null||faceState[i]===-1)return;
-   save();paint(+i,-1);return;
+   save();paint(+i,-1);finish();return;
  }
  const i=e.target.closest('[data-edge]')?.dataset.edge;
  if(i==null)return;
@@ -133,16 +142,16 @@ $('board').addEventListener('keydown',e=>{
  const i=e.target.closest('['+attr+']')?.getAttribute(attr);
  if(i==null)return;
  e.preventDefault();save();
- if(isFace){const v=colorValue();paint(+i,faceState[i]===v?-1:v)}
+ if(isFace){const v=colorValue();paint(+i,faceState[i]===v?-1:v);finish()}
  else{const v=e.key==='Enter'?1:0;mark(+i,state[i]===v?-1:v);finish()}
  $('board').querySelector('['+attr+'="'+i+'"]')?.focus();
 });
 $('undo').onclick=()=>{
  if(!undo.length)return;
- const previous=undo.pop();state=previous.edges;faceState=previous.faces;
+ const previous=undo.pop();state=previous.edges;faceState=previous.faces;colorConflict=previous.colorConflict;
  lastTap=null;close();render();
 };
-$('reset').onclick=()=>{if(!m)return;save();state=blank(m);faceState=blankFaces(m);finish()};for(const id of ['auto','autoVertex'])$(id).onchange=()=>{if(m&&$(id).checked){save();finish()}};
+$('reset').onclick=()=>{if(!m)return;save();state=blank(m);faceState=blankFaces(m);finish()};for(const id of ['auto','autoVertex','autoEdgesFromColors','autoColorsFromEdges'])$(id).onchange=()=>{if(!m)return;if($(id).checked){save();finish()}else{if(!$('autoEdgesFromColors').checked&&!$('autoColorsFromEdges').checked)colorConflict=false;render()}};
 function show(h){
  current=h;
  $('hintText').textContent=h?h.name+' — '+h.text:'現在の盤面から確定できる局所的な一手は見つかりませんでした。';
@@ -179,14 +188,14 @@ function displayLog(steps){
   }
   $('proofList').append(li);
  }
-}function load(p){puzzle=p;m=model(p.n,p.n,p.clues);state=blank(m);faceState=blankFaces(m);undo=[];lastTap=null;drag=null;close();auto();$('difficulty').textContent=labels[p.level];$('difficulty').title='推論スコア '+p.score;displayLog(p.steps);render();past.push(p.signature);past=past.slice(-128);try{localStorage.setItem('slitherlink-history',JSON.stringify(past))}catch{}}
+}function load(p){puzzle=p;m=model(p.n,p.n,p.clues);state=blank(m);faceState=blankFaces(m);colorConflict=false;undo=[];lastTap=null;drag=null;close();auto();$('difficulty').textContent=labels[p.level];$('difficulty').title='推論スコア '+p.score;displayLog(p.steps);render();past.push(p.signature);past=past.slice(-128);try{localStorage.setItem('slitherlink-history',JSON.stringify(past))}catch{}}
 function request(){worker?.terminate();worker=new Worker('./worker.mjs',{type:'module'});const n=+$('size').value;ready=null;worker.onmessage=({data})=>{if(data.error){$('status').textContent=data.error;return}ready=data.puzzle;if(waiting){waiting=false;load(ready);$('new').disabled=false;request()}};worker.postMessage({type:'generate',n,history:past,level:0})}
 function next(){if(ready){load(ready);request()}else{waiting=true;$('new').disabled=true;$('status').textContent='問題を生成中…'}}
 if(!solver){$('new').onclick=next;$('size').onchange=()=>{request();next()};$('new').disabled=true;waiting=true;request()}
 else {
- $('difficulty').textContent='自由入力';$('new').onclick=()=>{if(!answer)return;save();state=answer.slice();render()};
+ $('difficulty').textContent='自由入力';$('new').onclick=()=>{if(!answer)return;save();state=answer.slice();finish()};
  $('cancel').onclick=()=>{worker?.terminate();$('solverStatus').textContent='中止しました。'};
  $('form').onsubmit=e=>{e.preventDefault();const rows=$('input').value.trim().split(/\r?\n/).map(s=>s.replace(/\s/g,''));if(!rows.length||!rows[0].length||rows.some(r=>r.length!==rows[0].length||!/^[.0-3]+$/.test(r))){$('solverStatus').textContent='長方形の盤面を . と 0〜3 で入力してください。';return}
- const clues=rows.flatMap(r=>[...r].map(c=>c==='.'?-1:+c));m=model(rows.length,rows[0].length,clues);state=blank(m);faceState=blankFaces(m);undo=[];lastTap=null;drag=null;answer=null;close();render();$('solverStatus').textContent='探索中…';worker?.terminate();worker=new Worker('./worker.mjs',{type:'module'});worker.onmessage=({data})=>{if(data.error){$('solverStatus').textContent=data.error;return}const a=data.result.answers;$('solverStatus').textContent=['解なし','唯一解','複数解'][a.length];answer=a[0];displayLog(data.log.steps);if(answer){state=answer.slice();render()}};worker.postMessage({type:'solve',rows:m.rows,cols:m.cols,clues});
+ const clues=rows.flatMap(r=>[...r].map(c=>c==='.'?-1:+c));m=model(rows.length,rows[0].length,clues);state=blank(m);faceState=blankFaces(m);colorConflict=false;undo=[];lastTap=null;drag=null;answer=null;close();auto();render();$('solverStatus').textContent='探索中…';worker?.terminate();worker=new Worker('./worker.mjs',{type:'module'});worker.onmessage=({data})=>{if(data.error){$('solverStatus').textContent=data.error;return}const a=data.result.answers;$('solverStatus').textContent=['解なし','唯一解','複数解'][a.length];answer=a[0];displayLog(data.log.steps);if(answer){state=answer.slice();finish()}};worker.postMessage({type:'solve',rows:m.rows,cols:m.cols,clues});
  };
 }

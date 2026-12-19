@@ -1122,4 +1122,24 @@ theorem colorCountFlat_sound {n : Nat} {vs ids pairs : List (List Nat)}
     obtain ⟨rel,hrel,rfl⟩ := List.mem_map.mp hm
     exact parityRule_valid (pairParityCheck_sound hv (List.all_eq_true.mp hp) (List.all_eq_true.mp hrels rel hrel))
   · exact List.all_eq_true.mp (Bool.and_eq_true_iff.mp (selectRules_valid hs [clue])).2 r hm
+
+/-- The outside and inside are represented by false and true. An edge is
+selected exactly when it separates cells of different colors. The same
+operation reconstructs either adjacent color from the other and the edge. -/
+def colorXor (a b : Bool) : Bool := Bool.xor a b
+
+theorem color_from_edge_left (a b e : Bool) (h : e = colorXor a b) :
+    a = colorXor e b := by
+  cases a <;> cases b <;> cases e <;> simp_all [colorXor]
+
+theorem color_from_edge_right (a b e : Bool) (h : e = colorXor a b) :
+    b = colorXor e a := by
+  cases a <;> cases b <;> cases e <;> simp_all [colorXor]
+
+theorem color_to_edge (a b e : Bool) (h : e = colorXor a b) :
+    e = colorXor a b := h
+
+#print axioms color_from_edge_left
+#print axioms color_from_edge_right
+#print axioms color_to_edge
 end Slitherlink.Verified
