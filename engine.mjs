@@ -1,4 +1,5 @@
-import { specialHint, colorHint, cellName, vertexName, edgeName } from './techniques.mjs';
+import { sectorHint } from './sectors.mjs';
+import { specialHint, colorHint, colorCountHint, cellName, vertexName, edgeName } from './techniques.mjs';
 import { Slitherlink } from './verified.mjs';
 const { solveFlat, certificateFlat, answerFlat, localPatternFlat, localFlat, cutFlat, refuteFlat } = Slitherlink.Verified;
 export function model(rows, cols, clues) {
@@ -276,6 +277,8 @@ function logicalHint(m,s,verify) {
   if(basicStep)return verify?checkedLocal(m,s,basicStep):basicStep;
   return connectivityHint(m,s,verify) ||
     colorHint(m,s,verify) ||
+    colorCountHint(m,s,verify) ||
+    sectorHint(m,s,verify) ||
     jointHint(m,s,m.pairs,2,verify) ||
     jointHint(m,s,m.triples,3,verify);
 }

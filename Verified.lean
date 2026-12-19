@@ -957,4 +957,169 @@ theorem parityFlat_sound {vs chosen : List (List Nat)} {marks : List Nat} {s : L
     {i : Nat} {v : Bool} (hv : ∀ ids ∈ vs, ruleValid s (ids,[0,2]) = true)
     (hp : agrees s (parseMarks marks)) (hc : parityFlat vs chosen marks i v = true) :
     value s i = v := parityCheck_sound hv hp hc
+
+/-- A sector fact restricts the number of selected edges in a small scope.
+The complement of its allowed counts is a finite local contradiction test. -/
+def complementRule (r : Rule) : Rule :=
+  (r.1, (List.range (r.1.length+1)).filter (fun k => !r.2.contains k))
+
+theorem number_le_length (s : List Bool) (ids : List Nat) :
+    number (bits s ids) ≤ ids.length := by
+  simpa [number,bits] using List.length_filter_le id (ids.map (value s))
+
+theorem complementRule_true {s : List Bool} {r : Rule} (h : ruleValid s r = false) :
+    ruleValid s (complementRule r) = true := by
+  have hle := number_le_length s r.1
+  simp [ruleValid,complementRule] at *
+  exact ⟨by omega,h⟩
+
+def ruleImpCheck (n : Nat) (rs : List Rule) (p : List Lit) (target : Rule) : Bool :=
+  let trial := complementRule target :: rs
+  (first n (formula trial p) (rulesValid trial p)).isNone
+
+theorem ruleImpCheck_sound {n : Nat} {rs : List Rule} {p : List Lit} {target : Rule}
+    {s : List Bool} (hl : s.length = n) (hs : rulesValid rs p s = true)
+    (hc : ruleImpCheck n rs p target = true) : ruleValid s target = true := by
+  cases h : ruleValid s target
+  · have htrial : rulesValid (complementRule target :: rs) p s = true := by
+      obtain ⟨hp,hr⟩ := Bool.and_eq_true_iff.mp hs
+      simp [rulesValid,hp,hr,complementRule_true h]
+    obtain ⟨t,ht⟩ := first_complete hl (formula_sat htrial) htrial
+    simp [ruleImpCheck,ht] at hc
+  · rfl
+
+abbrev SectorStep := Rule × List Nat
+
+def selectRules (rs : List Rule) (indices : List Nat) : List Rule :=
+  indices.filterMap (fun i => rs[i]?)
+
+theorem selectRules_valid {s : List Bool} {p : List Lit} {rs : List Rule}
+    (hs : rulesValid rs p s = true) (indices : List Nat) :
+    rulesValid (selectRules rs indices) p s = true := by
+  obtain ⟨hp,hr⟩ := Bool.and_eq_true_iff.mp hs
+  refine Bool.and_eq_true_iff.mpr ⟨hp,List.all_eq_true.mpr ?_⟩
+  intro r hm
+  obtain ⟨i,_,hi⟩ := List.mem_filterMap.mp hm
+  exact List.all_eq_true.mp hr r (List.mem_of_getElem? hi)
+
+def checkFacts (n : Nat) (p : List Lit) : List SectorStep → List Rule → Option (List Rule)
+  | [], rs => some rs
+  | step::rest, rs =>
+    if ruleImpCheck n (selectRules rs step.2) p step.1 then
+      checkFacts n p rest (rs ++ [step.1])
+    else none
+
+theorem checkFacts_sound {n : Nat} {p : List Lit} {steps : List SectorStep}
+    {rs result : List Rule} {s : List Bool} (hl : s.length = n)
+    (hs : rulesValid rs p s = true) (hc : checkFacts n p steps rs = some result) :
+    rulesValid result p s = true := by
+  induction steps generalizing rs with
+  | nil => simp [checkFacts] at hc; subst result; exact hs
+  | cons step rest ih =>
+    simp only [checkFacts] at hc
+    split at hc
+    · rename_i h
+      have hvalid := ruleImpCheck_sound hl (selectRules_valid hs step.2) h
+      obtain ⟨hp,hr⟩ := Bool.and_eq_true_iff.mp hs
+      apply ih _ hc
+      simp [rulesValid,hp,hr,hvalid]
+    · contradiction
+
+def sectorFlat (n : Nat) (vs : List (List Nat)) (ids : List (List Nat))
+    (nums marks : List Nat) (factIds factCounts premises : List (List Nat))
+    (finalRules : List Nat) (i : Nat) (v : Bool) : Bool :=
+  let base := boardRules vs (ids.zip nums)
+  let p := parseMarks marks
+  match checkFacts n p ((factIds.zip factCounts).zip premises) base with
+  | none => false
+  | some rs => checkLocal n (selectRules rs finalRules) p i v
+
+theorem sectorFlat_sound {n : Nat} {vs ids : List (List Nat)} {nums marks : List Nat}
+    {factIds factCounts premises : List (List Nat)} {finalRules : List Nat}
+    {s : List Bool} {i : Nat} {v : Bool} (hl : s.length = n)
+    (hs : rulesValid (boardRules vs (ids.zip nums)) (parseMarks marks) s = true)
+    (hc : sectorFlat n vs ids nums marks factIds factCounts premises finalRules i v = true) :
+    value s i = v := by
+  simp only [sectorFlat] at hc
+  split at hc
+  · contradiction
+  · rename_i result he
+    exact checkLocal_sound hl (selectRules_valid (checkFacts_sound hl hs he) finalRules) hc
+
+def pairParityCheck (vs chosen : List (List Nat)) (p : List Lit)
+    (pair : List Nat) (v : Bool) : Bool :=
+  let remaining := toggleMany pair (parityBoundary chosen [])
+  chosen.all vs.contains &&
+    remaining.all (fun j => p.contains (j,false) || p.contains (j,true)) &&
+    parity (lookup p) remaining == v
+
+theorem pairParityCheck_sound {vs chosen : List (List Nat)} {p : List Lit} {s : List Bool}
+    {pair : List Nat} {v : Bool}
+    (hv : ∀ ids ∈ vs, ruleValid s (ids,[0,2]) = true)
+    (hp : agrees s p) (hc : pairParityCheck vs chosen p pair v = true) :
+    parity (value s) pair = v := by
+  unfold pairParityCheck at hc
+  obtain ⟨ha,hvalue⟩ := Bool.and_eq_true_iff.mp hc
+  obtain ⟨hchosen,hknown⟩ := Bool.and_eq_true_iff.mp ha
+  have hpar : parity (value s) (parityBoundary chosen []) = false :=
+    parityBoundary_even _ _ [] (fun ids hm => vertex_parity (by
+      apply hv ids
+      simpa using List.all_eq_true.mp hchosen ids hm))
+  have hcov : ∀ j ∈ toggleMany pair (parityBoundary chosen []), ∃ b, (j,b) ∈ p := by
+    intro j hj
+    have hh := List.all_eq_true.mp hknown j hj
+    simp at hh
+    rcases hh with hh | hh
+    · exact ⟨false,hh⟩
+    · exact ⟨true,hh⟩
+  have hagree := parity_agrees hp _ hcov
+  rw [parity_toggleMany (value s) pair (parityBoundary chosen []),hpar] at hagree
+  exact (by simpa using hagree.symm.trans (beq_iff_eq.mp hvalue))
+
+def parityRule (pair : List Nat) (v : Bool) : Rule :=
+  (pair,(List.range (pair.length+1)).filter (fun k => (k%2 == 1) == v))
+
+theorem parityRule_valid {s : List Bool} {pair : List Nat} {v : Bool}
+    (h : parity (value s) pair = v) : ruleValid s (parityRule pair v) = true := by
+  rw [parity_number] at h
+  have hle := number_le_length s pair
+  simp [ruleValid,parityRule,h]
+  omega
+
+abbrev ColorRelation := (List Nat × Bool) × List (List Nat)
+
+def colorRules (relations : List ColorRelation) : List Rule :=
+  relations.map (fun rel => parityRule rel.1.1 rel.1.2)
+
+def colorCountFlat (n : Nat) (vs : List (List Nat)) (ids : List (List Nat))
+    (nums marks : List Nat) (pairs : List (List Nat)) (bits : List Bool)
+    (cuts : List (List (List Nat))) (clue : Nat) (i : Nat) (v : Bool) : Bool :=
+  let p := parseMarks marks
+  let rs := boardRules vs (ids.zip nums)
+  let relations := (pairs.zip bits).zip cuts
+  relations.all (fun r => pairParityCheck vs r.2 p r.1.1 r.1.2) &&
+    checkLocal n (colorRules relations ++ selectRules rs [clue]) p i v
+
+theorem colorCountFlat_sound {n : Nat} {vs ids pairs : List (List Nat)}
+    {nums marks : List Nat} {bits : List Bool} {cuts : List (List (List Nat))}
+    {clue i : Nat} {v : Bool} {s : List Bool} (hl : s.length = n)
+    (hs : rulesValid (boardRules vs (ids.zip nums)) (parseMarks marks) s = true)
+    (hc : colorCountFlat n vs ids nums marks pairs bits cuts clue i v = true) :
+    value s i = v := by
+  unfold colorCountFlat at hc
+  obtain ⟨hrels,hcheck⟩ := Bool.and_eq_true_iff.mp hc
+  obtain ⟨hp,hr⟩ := Bool.and_eq_true_iff.mp hs
+  have hv : ∀ es ∈ vs, ruleValid s (es,[0,2]) = true := by
+    intro es he
+    apply List.all_eq_true.mp hr
+    exact List.mem_append.mpr (Or.inl (List.mem_map.mpr ⟨es,he,rfl⟩))
+  apply checkLocal_sound hl _ hcheck
+  apply Bool.and_eq_true_iff.mpr
+  refine ⟨hp,List.all_eq_true.mpr ?_⟩
+  intro r hm
+  rcases List.mem_append.mp hm with hm | hm
+  · unfold colorRules at hm
+    obtain ⟨rel,hrel,rfl⟩ := List.mem_map.mp hm
+    exact parityRule_valid (pairParityCheck_sound hv (List.all_eq_true.mp hp) (List.all_eq_true.mp hrels rel hrel))
+  · exact List.all_eq_true.mp (Bool.and_eq_true_iff.mp (selectRules_valid hs [clue])).2 r hm
 end Slitherlink.Verified

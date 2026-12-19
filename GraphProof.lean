@@ -341,4 +341,24 @@ theorem parity_board_sound {b : Board} {marks : List Nat} {chosen : List (List N
   exact Or.inl (List.mem_map.mpr ⟨ids,hi,rfl⟩)
 
 #print axioms parity_board_sound
+
+theorem sector_board_sound {n : Nat} {vs ids factIds factCounts premises : List (List Nat)}
+    {nums marks finalRules : List Nat} {s : List Bool} {i : Nat} {v : Bool}
+    (hv : ValidMarked ⟨n,vs,ids.zip nums⟩ marks s)
+    (hc : sectorFlat n vs ids nums marks factIds factCounts premises finalRules i v = true) :
+    value s i = v := by
+  obtain ⟨hl,hg⟩ := (marked_graph _ marks s).1 hv
+  exact sectorFlat_sound hl (Bool.and_eq_true_iff.mp hg).1 hc
+
+theorem colorCount_board_sound {n : Nat} {vs ids pairs : List (List Nat)}
+    {nums marks : List Nat} {bits : List Bool} {cuts : List (List (List Nat))}
+    {clue i : Nat} {v : Bool} {s : List Bool}
+    (hv : ValidMarked ⟨n,vs,ids.zip nums⟩ marks s)
+    (hc : colorCountFlat n vs ids nums marks pairs bits cuts clue i v = true) :
+    value s i = v := by
+  obtain ⟨hl,hg⟩ := (marked_graph _ marks s).1 hv
+  exact colorCountFlat_sound hl (Bool.and_eq_true_iff.mp hg).1 hc
+
+#print axioms sector_board_sound
+#print axioms colorCount_board_sound
 end Slitherlink.Verified

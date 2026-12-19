@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { generate, model, exact, trace, hint, assist, blank, valid } from './engine.mjs';
 import { Slitherlink } from './verified.mjs';
-import { specialHint, colorHint } from './techniques.mjs';
+import { specialHint, colorHint, colorCountHint } from './techniques.mjs';
+import { sectorHint } from './sectors.mjs';
 
-const { solveFlat, certificateFlat, answerFlat, localPatternFlat, parityFlat } = Slitherlink.Verified;
+const { solveFlat, certificateFlat, answerFlat, localPatternFlat, parityFlat, sectorFlat, colorCountFlat } = Slitherlink.Verified;
 const graphArgs = (m, state) => [m.edges.length, m.vertices, m.clueEdges, m.clueCounts, state.map(v => v + 1)];
 
 // Fixed seed for comparable results across builds.
@@ -50,7 +51,7 @@ for (const size of [5, 6, 7]) {
   console.log(size, { generationMs: metrics('generationMs'), exactMs: metrics('exactMs'),
     levels: runs.map(r => r.level) });
 }
-const required = ['隣接する3','斜めの3','隣接する0と3','斜めの0と3','内外の色分け','斜めの3・2・3','盤面の角の2','1への進入','2への進入','3への進入'];
+const required = ['隣接する3','斜めの3','隣接する0と3','斜めの0と3','内外の色分け','数字と内外の色分け','2の角の線数','斜めの3・2・3','盤面の角の2','1への進入','2への進入','3への進入'];
 for (let i=0; required.some(name=>!methods.has(name))&&i<24;i++) auditPuzzle(5+i%3);
 for(const name of required)assert(methods.has(name), name+' must occur on a generated puzzle');console.log('Method coverage:', Object.fromEntries(methods));
 
@@ -94,6 +95,47 @@ checkNamed([-1,0,-1,-1,3,-1,-1,-1,-1],'隣接する0と3');
 checkNamed([0,-1,-1,-1,3,-1,-1,-1,-1],'斜めの0と3');
 checkNamed([3,-1,-1,-1,2,-1,-1,-1,3],'斜めの3・2・3');
 checkNamed([2,-1,-1,-1,-1,-1,-1,-1,-1],'盤面の角の2');
+checkNamed([1,-1,-1,-1,3,-1,-1,-1,-1],'斜めの1と3',(m,s)=>{
+  s[m.cells[0][0]]=0;s[m.cells[0][2]]=0;
+});
+{
+  const clues=Array(16).fill(-1);clues[5]=clues[10]=1;
+  const m=model(4,4,clues),state=blank(m);
+  state[m.cells[5][1]]=0;state[m.cells[5][3]]=0;
+  const h=specialHint(m,state,true);
+  assert.equal(h?.name,'斜めの1');
+  assert(exact(m,state,1).answers.length);
+  for(const [i,v] of h.changes){
+    const opposite=state.slice();opposite[i]=1-v;
+    assert.equal(exact(m,opposite,1).answers.length,0);
+  }
+}
+{
+  const clues=Array(36).fill(-1);
+  for(const [i,v] of [[7,3],[14,2],[21,2],[28,3]])clues[i]=v;
+  const m=model(6,6,clues),state=blank(m),h=sectorHint(m,state,true);
+  assert.equal(h?.name,'斜めの2の連鎖');
+  assert(h.sectors.length>=4 && h.cases.length>=4);
+  const answer=exact(m,state,1).answers[0];
+  assert(answer);
+  for(const [i,v] of h.changes)assert.equal(v,answer[i]);
+}
+{
+  const m=model(3,3,[-1,-1,-1,-1,1,-1,-1,-1,-1]),state=blank(m);
+  state[m.cells[0][1]]=0;state[m.cells[0][3]]=0;
+  const h=colorCountHint(m,state,true);
+  assert.equal(h?.name,'数字と内外の色分け');
+  assert(h.colors.length===9&&h.cases.length);
+  const pair=[m.cells[4][0],m.cells[4][2]],cut=[[m.vertices[5]]];
+  const clue=m.rules.findIndex(r=>r.kind==='cell'&&r.scope===4);
+  assert(colorCountFlat(...graphArgs(m,state),[pair],[false],cut,clue,pair[0],false));
+  assert(!colorCountFlat(...graphArgs(m,state),[pair],[true],cut,clue,pair[0],false));
+  assert(exact(m,state,1).answers.length);
+  for(const [i,v] of h.changes){
+    const opposite=state.slice();opposite[i]=1-v;
+    assert.equal(exact(m,opposite,1).answers.length,0);
+  }
+}
 
 {
   // Two adjacent vertices give a six-edge cut through the dual graph.
@@ -127,6 +169,7 @@ assert(answerFlat(...args, result));
 assert(!answerFlat(...args, [false,false,false,false]));
 assert(!certificateFlat(...args, [], [[3]]));
 assert(!certificateFlat(...args, [result], []));
+assert(!sectorFlat(...args,[[0]],[[1]],[[]],[single.rules.length],0,true));
 assert(!certificateFlat(...args, [result,result], []));
 assert(!certificateFlat(...args, [], [[0, 999]]));
 assert(localPatternFlat([0,1,2,3], [0], [0,0,0,0], 2, false));

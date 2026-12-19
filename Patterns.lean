@@ -96,4 +96,20 @@ theorem entering2_sound {s : List Bool} (h : s.length = 6)
 #print axioms entering2_sound
 #print axioms entering3_sound
 
+
+def diagonal11 : List Rule := [([0,1,2,3],[1]),([4,5,6,7],[1]),([2,3,4,5],[0,2])]
+def diagonal13 : List Rule := [([0,1,2,3],[1]),([4,5,6,7],[3]),([2,3,4,5],[0,2])]
+
+theorem diagonal11_sound {s : List Bool} (h : s.length = 8)
+    (hs : rulesValid diagonal11 [(2,false),(3,false)] s = true) :
+    value s 4 = false ∧ value s 5 = false :=
+  ⟨checkLocal_sound h hs (by decide), checkLocal_sound h hs (by decide)⟩
+
+theorem diagonal13_sound {s : List Bool} (h : s.length = 8)
+    (hs : rulesValid diagonal13 [(0,false),(1,false)] s = true) :
+    value s 6 = true ∧ value s 7 = true :=
+  ⟨checkLocal_sound h hs (by decide), checkLocal_sound h hs (by decide)⟩
+
+#print axioms diagonal11_sound
+#print axioms diagonal13_sound
 end Slitherlink.Verified

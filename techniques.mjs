@@ -1,5 +1,5 @@
 import { Slitherlink } from './verified.mjs';
-const { localFlat, refuteFlat, parityFlat } = Slitherlink.Verified;
+const { localFlat, refuteFlat, parityFlat, colorCountFlat } = Slitherlink.Verified;
 
 const marks = s => s.map(v => v + 1);
 const opposite = [1,0,3,2]; // top, bottom, left, right
@@ -91,7 +91,26 @@ export function specialHint(m,s,verify) {
           if(h)return h;
         }
       }
-      if(n===3&&other===3&&dr&&dc){
+      if(dr&&dc&&n===1&&other===1){
+        const v=(r+1)*(m.cols+1)+c+(dc===1?1:0);
+        for(const [source,target] of [[a,b],[b,a]]){
+          if(!touching(m,source,v).every(i=>s[i]===0))continue;
+          const h=offer(m,s,verify,[ra,rb,m.rules[v]],touching(m,target,v).map(i=>[i,0]),
+            '斜めの1',cellName(m,source)+'の1は共有する角の2辺がどちらも×です。共有点の次数は0本か2本なので、'+
+            cellName(m,target)+'の1の角も両方線か両方×です。1は線を2本使えないため、角の2辺とも×になります。');
+          if(h)return h;
+        }
+      }
+      if(dr&&dc&&((n===1&&other===3)||(n===3&&other===1))){
+        const one=n===1?a:b,three=n===3?a:b;
+        const v=(r+1)*(m.cols+1)+c+(dc===1?1:0);
+        if(away(m,one,v).every(i=>s[i]===0)){
+          const h=offer(m,s,verify,[ra,rb,m.rules[v]],away(m,three,v).map(i=>[i,1]),
+            '斜めの1と3',cellName(m,one)+'の1の外側2辺が×なので、共有する角にはちょうど1本の線が来ます。'+
+            '共有点には合計2本必要なため、'+cellName(m,three)+'の3側の角も1本です。3の残り2本は共有角と反対側に引きます。');
+          if(h)return h;
+        }
+      }      if(n===3&&other===3&&dr&&dc){
         const v=(r+1)*(m.cols+1)+c+(dc===1?1:0);
         const h=offer(m,s,verify,[ra,rb,m.rules[v]],[...away(m,a,v),...away(m,b,v)].map(i=>[i,1]),
           '斜めの3',cellName(m,a)+'と'+cellName(m,b)+'の3は同じ角に接しています。各3は共有する角の2辺のうち少なくとも1本が線で、点には2本しか集まれません。各3が角で使うのはちょうど1本なので、共有角と反対側の4辺が線です。');
@@ -216,4 +235,63 @@ export function colorHint(m,s,verify) {
   return null;
 }
 
+
+// Two already related neighboring faces impose an equality or inequality
+// between the two corresponding edges of a numbered cell. Combine these
+// fixed color relations with that cell's clue, considering its four edges.
+export function colorCountHint(m,s,verify) {
+  const graph=dual(m),{groups,colors}=faceColors(m,s,graph);
+  for(const clue of m.rules.filter(r=>r.kind==='cell')){
+    if(!clue.ids.some(i=>s[i]===-1))continue;
+    const neighbors=clue.ids.map(i=>graph.faces[i].find(j=>j!==clue.scope));
+    const relationsByGroup=new Map();
+    for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
+      if(groups[neighbors[a]]!==groups[neighbors[b]])continue;
+      const pair=[clue.ids[a],clue.ids[b]];
+      if(pair.every(i=>s[i]!==-1))continue;
+      const path=knownPath(graph,s,neighbors[a],neighbors[b]);
+      if(!path)continue;
+      const boundary=new Set();
+      for(const i of [...path.edges,...pair])boundary.has(i)?boundary.delete(i):boundary.add(i);
+      const cut=vertexCut(m,boundary);
+      if(!cut)continue;
+      const group=groups[neighbors[a]];
+      if(!relationsByGroup.has(group))relationsByGroup.set(group,[]);
+      relationsByGroup.get(group).push({pair,bit:colors[neighbors[a]]^colors[neighbors[b]],cut,path:path.edges,
+        description:faceName(m,neighbors[a])+'と'+faceName(m,neighbors[b])});
+    }
+    for(const [group,relations] of relationsByGroup){
+      const candidates=[];
+      for(let mask=0;mask<16;mask++){
+        const values=clue.ids.map((_,j)=>(mask>>j)&1);
+        if(values.reduce((a,v)=>a+v,0)!==clue.counts[0])continue;
+        if(!clue.ids.every((i,j)=>s[i]===-1||s[i]===values[j]))continue;
+        if(relations.every(r=>(values[clue.ids.indexOf(r.pair[0])]^values[clue.ids.indexOf(r.pair[1])])===r.bit))candidates.push(values);
+      }
+      if(!candidates.length)continue;
+      const changes=clue.ids.flatMap((i,j)=>s[i]===-1&&candidates.every(c=>c[j]===candidates[0][j])?[[i,candidates[0][j]]]:[]);
+      if(!changes.length)continue;
+      if(verify&&!changes.every(([i,v])=>colorCountFlat(...graphArgs(m,s),
+        relations.map(r=>r.pair),relations.map(r=>Boolean(r.bit)),relations.map(r=>r.cut),
+        m.rules.indexOf(clue),i,Boolean(v))))continue;
+      const scope=[...new Set([...clue.ids,...relations.flatMap(r=>r.path)])];
+      const descriptions=relations.map(r=>r.description+'は'+(r.bit?'反対側':'同じ側')+'なので、'+
+        r.pair.map(i=>edgeName(m,i)).join('と')+'は'+(r.bit?'一方だけ線':'両方線か両方×')+'です。');
+      const count=clue.counts[0],relation=relations[0];
+      const mainReason=count===1
+        ? (relation.bit?'反対色の2辺だけで1本を使います。残り2辺に線は引けません。':'同じ色の2辺に両方線を引くと2本になり、1を超えます。したがって、その2辺は両方×です。')
+        : count===3
+          ? (relation.bit?'反対色の2辺のうち線は1本です。3にするには残り2辺とも線が必要です。':'同じ色の2辺を両方×にすると残り2辺では3本に届きません。この2辺は両方線です。')
+          : 'これらの色の関係と未確定辺の本数を同時に満たす配置を調べると、残りの辺が確定します。';
+      const names=['上','下','左','右'];
+      const layouts=candidates.map(values=>'配置：'+values.map((v,j)=>names[j]+'＝'+(v?'線':'×')).join('、'));      return {name:'数字と内外の色分け',level:3,changes,scope,
+        colors:colors.slice(0,m.cells.length).map((color,j)=>groups[j]===group?color:-1),
+        colorLegend:group===graph.outside?'青＝外側、橙＝内側':'青・橙＝互いに異なる側（内外はまだ未確定）',
+        cases:[...descriptions,...layouts],
+        text:cellName(m,clue.scope)+'の'+clue.counts[0]+'に隣接する色を見ます。'+mainReason+'下の関係も合わせると、'+
+          changes.map(([i,v])=>edgeName(m,i)+'は'+(v?'線':'×')).join('、')+'と決まります。'};
+    }
+  }
+  return null;
+}
 export { cellName, vertexName, edgeName };

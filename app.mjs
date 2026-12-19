@@ -28,6 +28,17 @@ function render(){
  if(current?.labels)for(const [i,label] of current.labels){
    const e=m.edges[i],x=pad+e.c*scale+(e.vertical?0:scale/2),y=pad+e.r*scale+(e.vertical?scale/2:0);
    parts.push(`<circle class="edge-label-bg" cx="${x}" cy="${y}" r="8"/><text class="edge-label" x="${x}" y="${y}">${label}</text>`);
+ } if(current?.sectors)for(const sector of current.sectors){
+   const [a,b]=sector.ids.map(i=>m.edges[i]);
+   if(!a||!b)continue;
+   const v=[a.a,a.b].find(i=>i===b.a||i===b.b);
+   if(v===undefined)continue;
+   const point=i=>[i%(m.cols+1),Math.floor(i/(m.cols+1))];
+   const [c,r]=point(v),[ca,ra]=point(a.a===v?a.b:a.a),[cb,rb]=point(b.a===v?b.b:b.a);
+   const [x,y]=at(r,c),dx=ca+cb-2*c,dy=ra+rb-2*r;
+   if(!dx&&!dy)continue;
+   const cx=x+dx*11,cy=y+dy*11,label=sector.counts.join('/');
+   parts.push(`<path class="sector-arc" d="M${x+(ca-c)*11} ${y+(ra-r)*11}Q${cx} ${cy} ${x+(cb-c)*11} ${y+(rb-r)*11}"/><rect class="sector-badge" x="${cx-label.length*3.3-2}" y="${cy-5.5}" width="${label.length*6.6+4}" height="11" rx="4"/><text class="sector-label" x="${cx}" y="${cy}">${label}</text>`);
  } for(let r=0;r<=m.rows;r++)for(let c=0;c<=m.cols;c++){const [x,y]=at(r,c);parts.push(`<circle class="dot" cx="${x}" cy="${y}" r="3"/>`)}
  $('board').innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-label="スリザーリンク盤面">${parts.join('')}</svg>`;
  $('remaining').textContent='線 '+state.filter(x=>x===1).length+' 本';
@@ -85,7 +96,7 @@ function displayLog(steps){
   if(h.cases?.length){
    const detail=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ol'),legend=document.createElement('p');
    summary.textContent='局所配置';
-   legend.textContent=h.labels.map(([i,label])=>label+'＝'+edgeName(m,i)).join('、');
+   legend.textContent=(h.labels||[]).map(([i,label])=>label+'＝'+edgeName(m,i)).join('、');
    for(const text of h.cases){const row=document.createElement('li');row.textContent=text;list.append(row)}
    detail.append(summary,legend,list);li.append(detail);
   }

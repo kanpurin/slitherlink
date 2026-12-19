@@ -17,7 +17,7 @@ run('lean', ['-DwarningAsError=true', 'Patterns.lean']);
 mkdirSync('generated', { recursive: true });
 const roots = [
   'solveFlat', 'localFlat', 'chainFlat', 'graphFlat', 'cutFlat',
-  'certificateFlat', 'answerFlat', 'localPatternFlat', 'refuteFlat', 'parityFlat',
+  'certificateFlat', 'answerFlat', 'localPatternFlat', 'refuteFlat', 'parityFlat', 'sectorFlat', 'colorCountFlat',
 ].map(name => 'Slitherlink.Verified.' + name);
 run(process.execPath, ['node_modules/leanfran/bin/leanfran.mjs',
   '--lang', 'typescript', 'module', 'generate', '--module-name', 'Verified',
