@@ -1,34 +1,94 @@
 # スリザーリンク
 
-「ほしのパズル」と同じシリーズのブラウザゲーム。静的な ES modules を使い、サーバーへの盤面送信はありません。
+「ほしのパズル」と同じシリーズのブラウザゲーム。静的な ES modules を使い、盤面をサーバーへ送信せずに生成・探索・推論します。
 
-## 実行
+- ゲーム: https://kanpurin.github.io/slitherlink/
+- 任意盤面ソルバー: https://kanpurin.github.io/slitherlink/solver.html
 
-HTTP サーバーでこのディレクトリを配信し、index.html を開きます。solver.html では任意の長方形盤面（数字 0〜3、空白 .）を入力できます。
+## 実行・検証
 
-```sh
-node audit.mjs
-```
-
-## 生成・推論
-
-セル集合の境界から単一の輪を構成し、数字をランダムな順で取り除きながら完全探索で唯一解を確認します。数字の本数と頂点次数の局所制約、輪の早期閉鎖・連結不能の判定で探索を枝刈りします。枝刈り後に未確定辺を線と×に分岐し、最大2解まで探索します。
-
-難易度は推論ログで用いた最高レベル（1: 数字・頂点、2: 隣接制約の組合せ・単一ループ、3: 局所推論の連鎖矛盾、4: 完全探索による背理法）を表示します。推論の種類・回数と難しい推論への移行回数を重み付けしたスコアを難易度表示のツールチップで確認できます。盤面と輪の8つの対称形を比較し、最近128件について近い輪や同じ数字配置を避けます。生成と入力盤面の探索は Web Worker で行います。
-
-参考資料: [ほしのパズル](https://github.com/kanpurin/star-puzzle)、[Jonathan Olson の解法解説](https://jonathanolson.net/slitherlink/)、[Conceptis の解法](https://www.conceptispuzzles.com/index.aspx?uri=puzzle/slitherlink/techniques)。
-
-## Lean 証明の範囲
-
-Slitherlink.lean は、長さ n の全 Bool リストを列挙して任意の決定可能な判定関数で絞る参照探索について、解の所属と長さ・判定関数成立との同値を証明します。forced_sound は全解の一致による推論の健全性を示します。さらに具体的な辺・頂点・数字・連結性の判定関数 boardValid を定義し、solveBoard の健全性と完全性、単一解の一意性、局所制約への緩和に基づく推論の健全性を証明します。
-
-ブラウザ実装 engine.mjs は高速化した独立の JavaScript 実装です。盤面のグラフ変換、枝刈り、個別論理解法と参照探索の形式的な対応、Lean からの実行コード生成は未完了です。現時点でアプリの完全探索が Lean によって検証済みであるという保証はありません。
+HTTP サーバーでこのディレクトリを配信し、index.html を開きます。solver.html では長方形盤面（数字 0〜3、空白 .）を入力できます。ビルド済みの verified.mjs を同梱しているため、ブラウザでは Lean や Node.js をインストールする必要はありません。
 
 ```sh
-lean Slitherlink.lean
+npm ci
+npm run audit
 ```
 
-UI の基礎 CSS は [star-puzzle](https://github.com/kanpurin/star-puzzle) を再利用しました。Apache-2.0。
+監査では、各サイズの問題生成・唯一解・推論ログ・自動補助、全6解法の出題、2×2盤面の直接全列挙との照合、改ざんした証明書の拒否を検査します。
 
+## 問題生成と難易度
 
+セル集合の境界から単一の輪を構成し、数字をランダムな順で取り除きます。JavaScript の高速探索が候補を絞り、数字を削除した盤面は Lean 生成コードによって唯一解と確認できた場合に採用します。最終盤面も独立に唯一解と意図した輪が一致することを確認してから出題します。全ての推論ステップも Lean 生成コードを通過する必要があります。
 
+難易度は推論ログで用いた最高レベル（1: 数字・頂点、2: 隣接制約の組合せ・単一ループ、3: 連鎖矛盾、4: 完全探索による背理法）を表示します。推論の種類・回数と難しい推論への移行回数を重み付けしたスコアをツールチップで確認できます。盤面と輪の8つの対称形を比較し、最近128件について近い輪や同じ数字配置を避けます。
+
+生成と入力盤面の探索は Web Worker で行います。
+
+## 形式証明
+
+Lean 4.35.0 の標準ライブラリを用います。以下のファイルはいずれも Lean で検証されます。
+
+| ファイル | 内容 |
+| --- | --- |
+| Slitherlink.lean | 参照全列挙、グラフ上の盤面妥当性、接続性の探索 |
+| Verified.lean | CNFによる枝刈り付き完全探索、局所候補の検査、単位伝播、連結性の証明、探索証明書検査 |
+| GraphProof.lean | 盤面判定との対応、接続性のカットによる特徴付け、各ソルバー・推論の保証 |
+
+### 完全探索とブラウザでの高速化
+
+完全探索の Lean 実装は各頂点・数字の制約を満たさない局所配置を CNF の禁止節として構成します。単位節を優先して辺を分岐し、割当てに従って CNF を簡約します。簡約で有効な解を失わないことを reduce_sat で、探索結果の健全性と完全性を find_sound・find_complete で証明しています。solveTwo_none_iff、solveTwo_single_iff、solveTwo_multiple_sound は解なし・唯一解・複数解の判定を保証します。
+
+ブラウザでは生成速度を維持するため、JavaScript が探索の解候補と探索証明書を提案し、Lean から生成した certificateFlat が検査します。証明書には局所矛盾、確定辺、全分岐、完全割当て、接続性のカット、閉じた成分の外側の除外が記録されます。
+
+verifyProof_sound は、検査が成功した証明書について、盤面の全ての有効な解が提示された解集合に含まれることを保証します。certificate_sound と flat_certificate_classifies は、次を保証します。
+
+- 0解を受理した場合、条件に合う解が存在しません。
+- 1解を受理した場合、その解が有効で、他の解は存在しません。
+- 2解を受理した場合、互いに異なる有効な2解が存在します。
+
+探索証明書を受理できなかった場合は、Lean 生成の完全探索 solveFlat に切り替えます。存在確認だけを行う場合には、answerFlat が解候補を検査します。高速な提案器の探索結果は、これらの検査を通過してからゲームやソルバーに返されます。
+
+### 論理解法
+
+| 解法 | 実際に呼ぶ Lean 生成関数 | 証明 |
+| --- | --- | --- |
+| 数字の周囲 | localPatternFlat | localPattern_board_sound |
+| 頂点の次数 | localPatternFlat | localPattern_board_sound |
+| 隣接制約の組合せ | localFlat | flat_local_board |
+| 単一ループ制約 | cutFlat / refuteFlat | cut_board_sound・flat_refutation_board |
+| 連鎖矛盾 | chainFlat / refuteFlat | chain_board_sound・flat_refutation_board |
+| 背理法（完全探索） | refuteFlat / graphFlat | flat_refutation_board・exhaustive_board_sound |
+
+単一ループ制約は、選ばれた線がある成分に分離されるカットを使い、連結性を損なう配置を排除します。閉じた成分から出られない場合には外側の辺を除外できることも fillOutside_sound により保証しています。連鎖矛盾では CNF の単位伝播による矛盾、または分岐を含まない探索証明書を検査します。背理法は反対の状態で開始する全分岐の証明書を検査します。
+
+自動補助も数字・頂点の検査関数を共有します。候補を発見する JavaScript と文章・強調表示は、計算結果を Lean 証明付き検査で確認する設計です。
+
+### 保証の前提と範囲
+
+盤面は 0 以上 edgeCount 未満の辺番号、各頂点の接続辺リスト、各数字の周囲の辺リストで表します。ブラウザは長方形格子をこの形式に変換します。接続性の証明 connected_iff_graphConnected の前提は、各頂点が範囲内の辺だけを参照することです。単一ループ条件は、選択辺が非空で、各頂点の次数が0または2かつ選択辺グラフが連結であることとして定義しています。
+
+各ヒントは現在の線・×に合致する全ての有効な解について健全です。唯一解を仮定する必要はありません。数字・頂点の個別推論と隣接制約の組合せでは、検査対象の制約が盤面の制約に含まれることが前提です。parseMarks_spec は入力の 0（未確定）、1（×）、2（線）と内部の固定値の対応を示しています。
+
+Lean の定理には Lean の標準公理 propext、Classical.choice、Quot.sound だけを使用しています。証明の仮定に sorryAx は含まれていません。JavaScript の盤面変換・表示、leanfran コンパイラ・ランタイム、ブラウザの動作は信頼境界です。完全探索の最悪計算量は指数的です。
+
+## Lean コードの再生成
+
+Lean 4.35.0、Node.js 24、leanfran 0.17.0 を使用します。
+
+```sh
+npm ci
+npm run regenerate
+npm run audit
+```
+
+regenerate は Lean の全証明を警告もエラーとして検証し、定理の公理一覧を出力します。次に leanfran で generated/Verified.ts を生成し、esbuild でブラウザ用の verified.mjs にバンドルします。実際のゲーム・Web Worker・ソルバーページはこのバンドルを import します。CI は再生成したファイルがリポジトリのファイルと一致することも確認します。
+
+Windows では leanfran 0.17.0 のソースから leanfran CLI をビルドし、LEANFRAN_CLI に実行ファイルのパスを設定してください。Linux では npm パッケージが対応バイナリを取得します。
+
+## 参考
+
+- [ほしのパズル](https://github.com/kanpurin/star-puzzle)
+- [Jonathan Olson のスリザーリンク解法](https://jonathanolson.net/slitherlink/)
+- [Conceptis の解法](https://www.conceptispuzzles.com/index.aspx?uri=puzzle/slitherlink/techniques)
+
+UI の基礎 CSS は star-puzzle から再利用しています。Apache-2.0。

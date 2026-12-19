@@ -68,7 +68,9 @@ def expand (b : Board) (s : List Bool) (reached : List Nat) : List Nat :=
 
 def flood (b : Board) (s : List Bool) : Nat → List Nat → List Nat
   | 0, reached => reached
-  | n+1, reached => flood b s n (expand b s reached)
+  | n+1, reached =>
+      let next := expand b s reached
+      if next == reached then reached else flood b s n next
 
 def connected (b : Board) (s : List Bool) : Bool :=
   let active := (List.range b.edgeCount).filter (selected s)

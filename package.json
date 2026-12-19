@@ -1,0 +1,16 @@
+{
+  "name": "slitherlink",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "audit": "node audit.mjs",
+    "regenerate": "node scripts/regenerate.mjs && npm run bundle",
+    "bundle": "esbuild generated/Verified.ts --bundle --format=esm --outfile=verified.mjs"
+  },
+  "dependencies": {
+    "leanfran": "0.17.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
