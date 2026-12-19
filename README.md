@@ -14,13 +14,13 @@ npm ci
 npm run audit
 ```
 
-監査では、各サイズの問題生成・唯一解・推論ログ・自動補助、全5解法の出題、2×2盤面の直接全列挙との照合、改ざんした証明書の拒否を検査します。
+監査では、各サイズの問題生成・唯一解・推論ログ・自動補助、名前付き解法と内外の色分けの出題、2×2盤面の直接全列挙との照合、改ざんした証明書の拒否を検査します。
 
 ## 問題生成と難易度
 
 セル集合の境界から単一の輪を構成し、数字をランダムな順で取り除きます。数字を削除するたびに直接的な論理解法だけで解答まで進めるかを試します。最終盤面は Lean 生成コードで独立に唯一解と意図した輪が一致すること、および全ての論理ステップが検査を通ることを確認してから出題します。
 
-難易度は推論ログで用いた最高レベル（1: 数字・頂点、2: 隣接制約の組合せ・単一ループ、3: 近接3制約の組合せ）を表示します。推論の種類・回数と難しい推論への移行回数を重み付けしたスコアをツールチップで確認できます。盤面と輪の8つの対称形を比較し、最近128件について近い輪や同じ数字配置を避けます。
+難易度は推論ログで用いた最高レベル（1: 数字・頂点、2: 定石・単一ループ・2条件の局所配置、3: 斜め3・2・3・内外の色分け・3条件の局所配置）を表示します。推論の種類・回数と難しい推論への移行回数を重み付けしたスコアをツールチップで確認できます。盤面と輪の8つの対称形を比較し、最近128件について近い輪や同じ数字配置を避けます。
 
 生成と入力盤面の探索は Web Worker で行います。
 
@@ -33,6 +33,7 @@ Lean 4.35.0 の標準ライブラリを用います。以下のファイルは�
 | Slitherlink.lean | 参照全列挙、グラフ上の盤面妥当性、接続性の探索 |
 | Verified.lean | CNFによる枝刈り付き完全探索、局所候補の検査、単位伝播、連結性の証明、探索証明書検査 |
 | GraphProof.lean | 盤面判定との対応、接続性のカットによる特徴付け、各ソルバー・推論の保証 |
+| Patterns.lean | 隣接・斜めの3、0と3、斜め3・2・3、盤面の角、1〜3への進入の定石 |
 
 ### 完全探索とブラウザでの高速化
 
@@ -52,14 +53,23 @@ verifyProof_sound は、検査が成功した証明書について、盤面の�
 
 | 解法 | 実際に呼ぶ Lean 生成関数 | 証明 |
 | --- | --- | --- |
-| 数字の周囲 | localPatternFlat | localPattern_board_sound |
-| 頂点の次数 | localPatternFlat | localPattern_board_sound |
-| 隣接制約の組合せ | localFlat | flat_local_board |
+| 数字の周囲・頂点の次数 | localPatternFlat | localPattern_board_sound |
+| 隣接する0と3 | localFlat | adjacent03_sound・flat_local_board |
+| 斜めの0と3 | localFlat | diagonal03_sound・flat_local_board |
+| 隣接する3 | localFlat / refuteFlat | adjacent33_sound・flat_refutation_board |
+| 斜めの3 | localFlat | diagonal33_sound・flat_local_board |
+| 斜めの3・2・3 | localFlat | diagonal323_sound・flat_local_board |
+| 盤面の角の1・2・3 | localFlat | corner1_sound・corner2_sound・corner3_sound |
+| 1・3の角の折り返し、1・2・3への進入 | localFlat | corner1_sound・corner3_sound・entering1_sound・entering2_sound・entering3_sound・flat_local_board |
+| 内外の色分け | parityFlat | parity_board_sound |
 | 単一ループ制約 | cutFlat / refuteFlat | cut_board_sound・flat_refutation_board |
-| 近接3制約の組合せ | localFlat | flat_local_board |
+| 2〜3条件の局所配置 | localFlat | flat_local_board |
 
-隣接・近接制約の組合せでは、互いに接する2〜3個の数字・頂点に含まれる最大10本の未確定辺だけを対象に、局所的な配置の共通部分を求めます。単一ループ制約では、現在の線が属する領域から分離された辺と、途中で輪を閉じてしまう辺を直接除外します。これらの判断は Lean 生成の局所検査、連結性のカット、対象の輪に限定した証明書で確認します。
+名前付きの定石は対象の数字と角を示し、必要な線の本数や頂点の次数から根拠を日本語で説明します。隣接する3の共通辺は、共通辺を×にして2マスを囲む輪を作ると別の線や数字の条件が満たせない場合に限り確定します。定石の標準配置は Patterns.lean で証明し、回転・反転・盤面状態を考慮した個別の候補も localFlat または上記の証明書検査を通過させます。
 
+内外の色分けでは既に確定した線と×を通る経路を使い、線を越えるたびに色が反転します。外側とつながったマスは青が外側・橙が内側を表し、外側との関係が未確定な成分では相対的な2色として表示します。確定済みの経路と対象辺が作る閉じた経路に対応する頂点集合を構成します。parityFlat はその頂点集合の境界を対称差で重ね、対象辺以外の境界辺の状態が確定していることを確認します。各頂点の線の本数が偶数なので境界全体の線数も偶数であり、残りの1辺が確定することを parity_board_sound で証明しています。色分けヒントは対象の2マス、確定済みの経路、越えた線の回数を示します。
+
+定石で進まないときだけ、互いに接する2〜3個の数字・頂点に含まれる最大10本の未確定辺について局所配置を検査します。ヒントでは辺に A、B などの文字を振り、各数字・頂点に必要な線の本数、可能な配置（最大12通り）、全配置で一致する辺を表示します。単一ループ制約では、現在の線が属する領域から分離された辺と、途中で輪を閉じてしまう辺を直接除外します。
 仮定から連鎖的に推論を展開する連鎖矛盾や、完全探索による背理法はヒント・推論ログ・出題条件に使用しません。自由入力の盤面で直接的な解法が尽きた場合は、確定できる一手が見つからない旨を表示します。独立したソルバーページの完全探索と唯一解判定は引き続き利用できます。
 自動補助も数字・頂点の検査関数を共有します。候補を発見する JavaScript と文章・強調表示は、計算結果を Lean 証明付き検査で確認する設計です。
 
@@ -88,7 +98,8 @@ Windows では leanfran 0.17.0 のソースから leanfran CLI をビルドし�
 ## 参考
 
 - [ほしのパズル](https://github.com/kanpurin/star-puzzle)
-- [Jonathan Olson のスリザーリンク解法](https://jonathanolson.net/slitherlink/)
-- [Conceptis の解法](https://www.conceptispuzzles.com/index.aspx?uri=puzzle/slitherlink/techniques)
+- [Jonathan Olson のスリザーリンク解法（定石・色分け・パリティ）](https://jonathanolson.net/slitherlink/)
+- [Conceptis の解法（隣接・斜めの数字・角での進入）](https://www.conceptispuzzles.com/index.aspx?uri=puzzle/slitherlink/techniques)
+- [Sugurupuzzles の解法](https://www.sugurupuzzles.com/slitherlink-solving-techniques.html)
 
 UI の基礎 CSS は star-puzzle から再利用しています。Apache-2.0。

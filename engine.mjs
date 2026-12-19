@@ -1,3 +1,4 @@
+import { specialHint, colorHint, cellName, vertexName, edgeName } from './techniques.mjs';
 import { Slitherlink } from './verified.mjs';
 const { solveFlat, certificateFlat, answerFlat, localPatternFlat, localFlat, cutFlat, refuteFlat } = Slitherlink.Verified;
 export function model(rows, cols, clues) {
@@ -61,7 +62,19 @@ function basic(m,s,enabled=()=>true){
     const {unknown,values}=patterns(r,s);if(!values.length)return {conflict:true};
     if(!enabled(r))continue;
     const changes=[];unknown.forEach((i,j)=>{const x=(values[0]>>j)&1;if(values.every(v=>((v>>j)&1)===x))changes.push([i,x])});
-    if(changes.length)return {changes,scope:r.ids,level:1,name:r.name,text:r.kind==='cell'?'数字 '+r.counts[0]+' の周りには線が '+r.ids.filter(i=>s[i]===1).length+' 本、未確定の辺が '+unknown.length+' 本あります。条件を満たす組合せで一致する辺が確定します。':'各頂点の線は0本か2本です。現在の線は '+r.ids.filter(i=>s[i]===1).length+' 本、未確定の辺は '+unknown.length+' 本。可能な接続で一致する辺が確定します。'};
+    if(changes.length){
+      const fixed=r.ids.filter(i=>s[i]===1).length;
+      let text;
+      if(r.kind==='cell'){
+        const remaining=r.counts[0]-fixed;
+        text=cellName(m,r.scope)+'の'+r.counts[0]+'は線が'+fixed+'本、未確定が'+unknown.length+'辺です。'+
+          (remaining===0?'必要本数に達しているので残る辺はすべて×です。':'あと'+remaining+'本必要で、未確定辺も'+unknown.length+'本なので全部線です。');
+      }else{
+        text=vertexName(m,r.scope)+'には線が'+fixed+'本あり、未確定の辺は'+unknown.length+'本です。'+
+          (fixed===2?'線は2本までなので残りは全部×です。':fixed===1?'線の出口があと1本必要で、残る辺は1本なのでそこに線を引きます。':'1本だけでは線が途切れるので、残る1辺は×です。');
+      }
+      return {changes,scope:r.ids,level:1,name:r.name,text};
+    }
   }
   if(loopConflict(m,s))return {conflict:true};
   return null;
@@ -164,9 +177,23 @@ const bitCount=Array.from({length:1<<10},(_,n)=>{
   return total;
 });
 
+function localCases(m,s,group,unknown,cases,changes,scope,level){
+  const labels=unknown.map((i,j)=>[i,String.fromCharCode(65+j)]);
+  const letter=i=>labels.find(([e])=>e===i)?.[1];
+  const constraints=group.map(r=>{
+    const known=r.ids.filter(i=>s[i]===1).length;
+    const remaining=r.ids.filter(i=>s[i]===-1).map(letter).join('・');
+    const counts=r.counts.filter(n=>n>=known&&n<=known+r.ids.filter(i=>s[i]===-1).length).map(n=>n-known);
+    return (r.kind==='cell'?cellName(m,r.scope)+'（'+r.counts[0]+'）':vertexName(m,r.scope))+'の '+(remaining||'未確定辺なし')+' に必要な線は'+counts.join(' または ')+'本';
+  });
+  const conclusions=changes.map(([i,v])=>letter(i)+'（'+edgeName(m,i)+'）は'+(v?'線':'×')).join('、');
+  return {name:level===2?'数字・頂点の局所配置':'3条件の局所配置',level,changes,scope,labels,
+    cases:cases.map(mask=>labels.map(([_,label],j)=>mask&(1<<j)?label+':線':label+':×').join('　')),
+    text:constraints.join('。')+'。下の'+cases.length+'通りがこれらの条件を満たし、どの配置でも'+conclusions+'です。'};
+}
 // A group is a contiguous set of at most three existing constraints.
 // Its candidate table concerns only the edges of those constraints.
-function jointHint(s,groups,level,verify) {
+function jointHint(m,s,groups,level,verify) {
   for(const group of groups){
     const scope=[...new Set(group.flatMap(r=>r.ids))];
     const unknown=scope.filter(i=>s[i]===-1);
@@ -180,9 +207,11 @@ function jointHint(s,groups,level,verify) {
       counts:r.counts,
     }));
     let count=0,alwaysOn=(1<<unknown.length)-1,everOn=0;
+    const cases=[];
     for(let mask=0;mask<1<<unknown.length;mask++){
       if(!rules.every(r=>r.counts.includes(r.known+bitCount[mask&r.mask])))continue;
       count++;alwaysOn&=mask;everOn|=mask;
+      if(cases.length<13)cases.push(mask);
     }
     if(!count)return {conflict:true};
     const changes=[];
@@ -190,10 +219,9 @@ function jointHint(s,groups,level,verify) {
       if(alwaysOn&(1<<j))changes.push([i,1]);
       else if(!(everOn&(1<<j)))changes.push([i,0]);
     });
-    if(!changes.length)continue;
+    if(!changes.length||count>12)continue;
     if(verify&&!changes.every(([i,v])=>localFlat(s.length,group.map(r=>r.ids),group.map(r=>r.counts),marks(s),i,Boolean(v))))continue;
-    return {changes,scope,level,name:level===2?'隣接制約の組合せ':'近接3制約の組合せ',
-      text:'強調された'+group.length+'個の数字・頂点だけを見ます。条件を同時に満たす配置は'+count+'通りあり、赤い辺はすべて同じ状態です。'};
+    return localCases(m,s,group,unknown,cases,changes,scope,level);
   }
   return null;
 }
@@ -243,10 +271,13 @@ function connectivityHint(m,s,verify) {
 
 function logicalHint(m,s,verify) {
   const basicStep=basic(m,s);
+  if(basicStep?.conflict)return basicStep;
+  const special=specialHint(m,s,verify);if(special)return special;
   if(basicStep)return verify?checkedLocal(m,s,basicStep):basicStep;
-  return jointHint(s,m.pairs,2,verify) ||
-    connectivityHint(m,s,verify) ||
-    jointHint(s,m.triples,3,verify);
+  return connectivityHint(m,s,verify) ||
+    colorHint(m,s,verify) ||
+    jointHint(m,s,m.pairs,2,verify) ||
+    jointHint(m,s,m.triples,3,verify);
 }
 
 export function hint(m,s) {

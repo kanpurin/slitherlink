@@ -839,4 +839,122 @@ theorem refuteFlat_sound {n : Nat} {vs : List (List Nat)} {ids : List (List Nat)
     have htrial := Bool.and_eq_true_iff.mpr ⟨trial_valid hr he,hconn⟩
     have hmem := verifyProof_sound hl htrial (beq_iff_eq.mp hc)
     simp at hmem
+
+/-- Parity of the selected edges of a finite list. -/
+def parity (f : Nat → Bool) : List Nat → Bool
+  | [] => false
+  | i::is => Bool.xor (f i) (parity f is)
+
+def toggle (i : Nat) : List Nat → List Nat
+  | [] => [i]
+  | j::js => if i == j then js else j::toggle i js
+
+def toggleMany : List Nat → List Nat → List Nat
+  | [], acc => acc
+  | i::is, acc => toggleMany is (toggle i acc)
+
+def parityBoundary : List (List Nat) → List Nat → List Nat
+  | [], acc => acc
+  | vs::rest, acc => parityBoundary rest (toggleMany vs acc)
+
+theorem parity_toggle (f : Nat → Bool) (i : Nat) (xs : List Nat) :
+    parity f (toggle i xs) = Bool.xor (f i) (parity f xs) := by
+  induction xs with
+  | nil => simp [toggle,parity]
+  | cons j js ih =>
+    by_cases he : i = j
+    · subst j
+      simp [toggle,parity]
+    · simp [toggle,he,parity,ih]
+      cases ha : f i <;> cases hb : f j <;> cases hc : parity f js <;> rfl
+
+theorem parity_toggleMany (f : Nat → Bool) (xs acc : List Nat) :
+    parity f (toggleMany xs acc) = Bool.xor (parity f xs) (parity f acc) := by
+  induction xs generalizing acc with
+  | nil => simp [toggleMany,parity]
+  | cons i is ih =>
+    simp [toggleMany,ih,parity,parity_toggle]
+    cases ha : f i <;> cases hb : parity f is <;> cases hc : parity f acc <;> rfl
+
+theorem parityBoundary_even (f : Nat → Bool) (chosen : List (List Nat)) (acc : List Nat)
+    (h : ∀ ids ∈ chosen, parity f ids = false) :
+    parity f (parityBoundary chosen acc) = parity f acc := by
+  induction chosen generalizing acc with
+  | nil => rfl
+  | cons ids rest ih =>
+    have he := h ids (by simp)
+    simp [parityBoundary,ih _ (fun v hv=>h v (by simp [hv])),parity_toggleMany,he]
+
+theorem parity_number (s : List Bool) (ids : List Nat) :
+    parity (value s) ids = (number (bits s ids) % 2 == 1) := by
+  induction ids with
+  | nil => rfl
+  | cons i ids ih =>
+    cases he : value s i <;> simp [parity,bits,number,he] at *
+    · exact ih
+    · rw [ih]
+      generalize hn : (List.filter id (List.map (value s) ids)).length = n
+      cases hn : n % 2 with
+      | zero => have h : (n+1)%2=1 := by omega
+                simp [h]
+      | succ k => have hk : k=0 := by omega
+                  subst k
+                  have h : (n+1)%2=0 := by omega
+                  simp [h]
+
+theorem vertex_parity {s : List Bool} {ids : List Nat}
+    (h : ruleValid s (ids,[0,2]) = true) : parity (value s) ids = false := by
+  rw [parity_number]
+  simp [ruleValid] at h
+  rcases h with h | h <;> simp [h]
+
+theorem parity_agrees {s : List Bool} {p : List Lit} (hp : agrees s p)
+    (ids : List Nat) (h : ∀ i ∈ ids, ∃ b, (i,b) ∈ p) :
+    parity (lookup p) ids = parity (value s) ids := by
+  induction ids with
+  | nil => rfl
+  | cons i ids ih =>
+    have hi := lookup_agrees hp (h i (by simp))
+    simp [parity,hi,ih (fun i hi=>h i (by simp [hi]))]
+
+/-- The proposed dual closed path is certified by a symmetric difference of
+even-degree vertex boundaries. All other edges of that boundary are known. -/
+def parityCheck (vs chosen : List (List Nat)) (p : List Lit) (i : Nat) (v : Bool) : Bool :=
+  let boundary := parityBoundary chosen []
+  let rest := toggle i boundary
+  chosen.all vs.contains && boundary.contains i &&
+    rest.all (fun j => p.contains (j,false) || p.contains (j,true)) &&
+    (parity (lookup p) rest == v)
+
+theorem parityCheck_sound {vs chosen : List (List Nat)} {p : List Lit} {s : List Bool}
+    {i : Nat} {v : Bool}
+    (hv : ∀ ids ∈ vs, ruleValid s (ids,[0,2]) = true)
+    (hp : agrees s p) (hc : parityCheck vs chosen p i v = true) : value s i = v := by
+  unfold parityCheck at hc
+  obtain ⟨ha,hvalue⟩ := Bool.and_eq_true_iff.mp hc
+  obtain ⟨hb,hknown⟩ := Bool.and_eq_true_iff.mp ha
+  obtain ⟨hchosen,_⟩ := Bool.and_eq_true_iff.mp hb
+  have hpar : parity (value s) (parityBoundary chosen []) = false :=
+    parityBoundary_even _ _ [] (fun ids hm => vertex_parity (by
+      apply hv ids
+      have hmem := List.all_eq_true.mp hchosen ids hm
+      simpa using hmem))
+  have hcov : ∀ j ∈ toggle i (parityBoundary chosen []), ∃ b, (j,b) ∈ p := by
+    intro j hj
+    have hh := List.all_eq_true.mp hknown j hj
+    simp at hh
+    rcases hh with hh | hh
+    · exact ⟨false,hh⟩
+    · exact ⟨true,hh⟩
+  have hagree := parity_agrees hp _ hcov
+  rw [parity_toggle (value s) i (parityBoundary chosen []),hpar] at hagree
+  exact (by simpa using hagree.symm.trans (beq_iff_eq.mp hvalue))
+
+def parityFlat (vs chosen : List (List Nat)) (marks : List Nat) (i : Nat) (v : Bool) : Bool :=
+  parityCheck vs chosen (parseMarks marks) i v
+
+theorem parityFlat_sound {vs chosen : List (List Nat)} {marks : List Nat} {s : List Bool}
+    {i : Nat} {v : Bool} (hv : ∀ ids ∈ vs, ruleValid s (ids,[0,2]) = true)
+    (hp : agrees s (parseMarks marks)) (hc : parityFlat vs chosen marks i v = true) :
+    value s i = v := parityCheck_sound hv hp hc
 end Slitherlink.Verified

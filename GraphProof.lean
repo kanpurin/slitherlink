@@ -328,4 +328,17 @@ theorem flat_local_board {b : Board} {marks : List Nat} {ids counts : List (List
 #print axioms chain_board_sound
 #print axioms cut_board_sound
 #print axioms flat_refutation_board
+
+theorem parity_board_sound {b : Board} {marks : List Nat} {chosen : List (List Nat)}
+    {s : List Bool} {i : Nat} {v : Bool} (hv : ValidMarked b marks s)
+    (hc : parityFlat b.vertices chosen marks i v = true) : value s i = v := by
+  obtain ⟨_,hg⟩ := (marked_graph b marks s).1 hv
+  obtain ⟨hp,hr⟩ := Bool.and_eq_true_iff.mp (Bool.and_eq_true_iff.mp hg).1
+  apply parityFlat_sound _ (List.all_eq_true.mp hp) hc
+  intro ids hi
+  apply List.all_eq_true.mp hr
+  apply List.mem_append.mpr
+  exact Or.inl (List.mem_map.mpr ⟨ids,hi,rfl⟩)
+
+#print axioms parity_board_sound
 end Slitherlink.Verified

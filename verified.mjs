@@ -5266,292 +5266,6 @@ function l_Slitherlink_Verified_boardRules__tc(x_1, x_2) {
 function l_Slitherlink_Verified_boardRules(x_1, x_2) {
   return lean_trampoline(l_Slitherlink_Verified_boardRules__tc(x_1, x_2));
 }
-function l_Slitherlink_Verified_parseMarks__closed_0() {
-  const x_2 = [];
-  return x_2;
-}
-function l_List_filterMapTR_go__at__Slitherlink_Verified_parseMarks_spec_0__tc(x_1, x_2, x_3) {
-  for (; ; ) {
-    switch (lean_tag(x_2)) {
-      case 0: {
-        const x_4 = lean_array_to_list(x_3);
-        return x_4;
-      }
-      case 1: {
-        const x_5 = lean_ctor_get(x_2, 0);
-        const x_6 = lean_ctor_get(x_2, 1);
-        const x_31 = lean_is_shared(x_2);
-        switch (x_31) {
-          case 0: {
-            const x_8 = x_2;
-            const x_9 = x_31;
-            lean_inc(x_5);
-            const x_14 = l_List_get_x63_Internal__redArg(x_1, x_5);
-            switch (lean_tag(x_14)) {
-              case 1: {
-                const x_15 = lean_ctor_get(x_14, 0);
-                lean_inc(x_15);
-                lean_dec(x_14);
-                const x_16 = 1n;
-                const x_17 = lean_nat_dec_eq(x_15, x_16);
-                switch (x_17) {
-                  case 0: {
-                    const x_18 = 2n;
-                    const x_19 = lean_nat_dec_eq(x_15, x_18);
-                    lean_dec(x_15);
-                    switch (x_19) {
-                      case 0: {
-                        lean_dec(x_5);
-                        const t_1 = x_1;
-                        const t_2 = x_6;
-                        const t_3 = x_3;
-                        x_1 = t_1;
-                        x_2 = t_2;
-                        x_3 = t_3;
-                        continue;
-                      }
-                      case 1: {
-                        const x_21 = x_19;
-                        switch (x_9) {
-                          case 0: {
-                            lean_ctor_set_tag(x_8, 0);
-                            lean_ctor_set(x_8, 1, x_21);
-                            const x_23 = x_8;
-                            const x_11 = x_23;
-                            const x_12 = lean_array_push(x_3, x_11);
-                            const t_1 = x_1;
-                            const t_2 = x_6;
-                            const t_3 = x_12;
-                            x_1 = t_1;
-                            x_2 = t_2;
-                            x_3 = t_3;
-                            continue;
-                          }
-                          case 1: {
-                            const x_24 = lean_ctor(0, 2, 0, 0, x_5, x_21);
-                            const x_23 = x_24;
-                            const x_11 = x_23;
-                            const x_12 = lean_array_push(x_3, x_11);
-                            const t_1 = x_1;
-                            const t_2 = x_6;
-                            const t_3 = x_12;
-                            x_1 = t_1;
-                            x_2 = t_2;
-                            x_3 = t_3;
-                            continue;
-                          }
-                          default: {
-                            throw new Error("no matching case");
-                          }
-                        }
-                      }
-                      default: {
-                        throw new Error("no matching case");
-                      }
-                    }
-                  }
-                  case 1: {
-                    lean_dec(x_15);
-                    const x_25 = 0;
-                    const x_26 = x_25;
-                    switch (x_9) {
-                      case 0: {
-                        lean_ctor_set_tag(x_8, 0);
-                        lean_ctor_set(x_8, 1, x_26);
-                        const x_28 = x_8;
-                        const x_11 = x_28;
-                        const x_12 = lean_array_push(x_3, x_11);
-                        const t_1 = x_1;
-                        const t_2 = x_6;
-                        const t_3 = x_12;
-                        x_1 = t_1;
-                        x_2 = t_2;
-                        x_3 = t_3;
-                        continue;
-                      }
-                      case 1: {
-                        const x_29 = lean_ctor(0, 2, 0, 0, x_5, x_26);
-                        const x_28 = x_29;
-                        const x_11 = x_28;
-                        const x_12 = lean_array_push(x_3, x_11);
-                        const t_1 = x_1;
-                        const t_2 = x_6;
-                        const t_3 = x_12;
-                        x_1 = t_1;
-                        x_2 = t_2;
-                        x_3 = t_3;
-                        continue;
-                      }
-                      default: {
-                        throw new Error("no matching case");
-                      }
-                    }
-                  }
-                  default: {
-                    throw new Error("no matching case");
-                  }
-                }
-              }
-              default: {
-                lean_dec(x_14);
-                lean_dec(x_5);
-                const t_1 = x_1;
-                const t_2 = x_6;
-                const t_3 = x_3;
-                x_1 = t_1;
-                x_2 = t_2;
-                x_3 = t_3;
-                continue;
-              }
-            }
-          }
-          case 1: {
-            lean_inc(x_6);
-            lean_inc(x_5);
-            lean_dec(x_2);
-            const x_8 = void 0;
-            const x_9 = x_31;
-            lean_inc(x_5);
-            const x_14 = l_List_get_x63_Internal__redArg(x_1, x_5);
-            switch (lean_tag(x_14)) {
-              case 1: {
-                const x_15 = lean_ctor_get(x_14, 0);
-                lean_inc(x_15);
-                lean_dec(x_14);
-                const x_16 = 1n;
-                const x_17 = lean_nat_dec_eq(x_15, x_16);
-                switch (x_17) {
-                  case 0: {
-                    const x_18 = 2n;
-                    const x_19 = lean_nat_dec_eq(x_15, x_18);
-                    lean_dec(x_15);
-                    switch (x_19) {
-                      case 0: {
-                        lean_dec(x_5);
-                        const t_1 = x_1;
-                        const t_2 = x_6;
-                        const t_3 = x_3;
-                        x_1 = t_1;
-                        x_2 = t_2;
-                        x_3 = t_3;
-                        continue;
-                      }
-                      case 1: {
-                        const x_21 = x_19;
-                        switch (x_9) {
-                          case 0: {
-                            lean_ctor_set_tag(x_8, 0);
-                            lean_ctor_set(x_8, 1, x_21);
-                            const x_23 = x_8;
-                            const x_11 = x_23;
-                            const x_12 = lean_array_push(x_3, x_11);
-                            const t_1 = x_1;
-                            const t_2 = x_6;
-                            const t_3 = x_12;
-                            x_1 = t_1;
-                            x_2 = t_2;
-                            x_3 = t_3;
-                            continue;
-                          }
-                          case 1: {
-                            const x_24 = lean_ctor(0, 2, 0, 0, x_5, x_21);
-                            const x_23 = x_24;
-                            const x_11 = x_23;
-                            const x_12 = lean_array_push(x_3, x_11);
-                            const t_1 = x_1;
-                            const t_2 = x_6;
-                            const t_3 = x_12;
-                            x_1 = t_1;
-                            x_2 = t_2;
-                            x_3 = t_3;
-                            continue;
-                          }
-                          default: {
-                            throw new Error("no matching case");
-                          }
-                        }
-                      }
-                      default: {
-                        throw new Error("no matching case");
-                      }
-                    }
-                  }
-                  case 1: {
-                    lean_dec(x_15);
-                    const x_25 = 0;
-                    const x_26 = x_25;
-                    switch (x_9) {
-                      case 0: {
-                        lean_ctor_set_tag(x_8, 0);
-                        lean_ctor_set(x_8, 1, x_26);
-                        const x_28 = x_8;
-                        const x_11 = x_28;
-                        const x_12 = lean_array_push(x_3, x_11);
-                        const t_1 = x_1;
-                        const t_2 = x_6;
-                        const t_3 = x_12;
-                        x_1 = t_1;
-                        x_2 = t_2;
-                        x_3 = t_3;
-                        continue;
-                      }
-                      case 1: {
-                        const x_29 = lean_ctor(0, 2, 0, 0, x_5, x_26);
-                        const x_28 = x_29;
-                        const x_11 = x_28;
-                        const x_12 = lean_array_push(x_3, x_11);
-                        const t_1 = x_1;
-                        const t_2 = x_6;
-                        const t_3 = x_12;
-                        x_1 = t_1;
-                        x_2 = t_2;
-                        x_3 = t_3;
-                        continue;
-                      }
-                      default: {
-                        throw new Error("no matching case");
-                      }
-                    }
-                  }
-                  default: {
-                    throw new Error("no matching case");
-                  }
-                }
-              }
-              default: {
-                lean_dec(x_14);
-                lean_dec(x_5);
-                const t_1 = x_1;
-                const t_2 = x_6;
-                const t_3 = x_3;
-                x_1 = t_1;
-                x_2 = t_2;
-                x_3 = t_3;
-                continue;
-              }
-            }
-          }
-          default: {
-            throw new Error("no matching case");
-          }
-        }
-      }
-      default: {
-        throw new Error("no matching case");
-      }
-    }
-  }
-}
-function l_Slitherlink_Verified_parseMarks__tc(x_1) {
-  const x_2 = l_List_lengthTR__redArg(x_1);
-  const x_3 = l_List_range(x_2);
-  const x_4 = l_Slitherlink_Verified_parseMarks__closed_0();
-  lean_inc(x_4);
-  return { tc: 1, f: l_List_filterMapTR_go__at__Slitherlink_Verified_parseMarks_spec_0__tc, a: [x_1, x_3, x_4] };
-}
-function l_Slitherlink_Verified_parseMarks(x_1) {
-  return lean_trampoline(l_Slitherlink_Verified_parseMarks__tc(x_1));
-}
 function l_Slitherlink_Verified_trial(x_1, x_2, x_3) {
   switch (x_3) {
     case 0: {
@@ -6811,45 +6525,6 @@ function l_Slitherlink_Verified_covered__tc(x_1, x_2) {
 function l_Slitherlink_Verified_covered(x_1, x_2) {
   return lean_unbox(lean_trampoline(l_Slitherlink_Verified_covered__tc(x_1, x_2)));
 }
-function l_Slitherlink_Verified_lookup__tc(x_1, x_2) {
-  for (; ; ) {
-    switch (lean_tag(x_1)) {
-      case 0: {
-        const x_3 = 0;
-        return x_3;
-      }
-      case 1: {
-        const x_4 = lean_ctor_get(x_1, 0);
-        const x_5 = lean_ctor_get(x_1, 1);
-        const x_6 = lean_ctor_get(x_4, 0);
-        const x_7 = lean_ctor_get(x_4, 1);
-        const x_8 = lean_nat_dec_eq(x_6, x_2);
-        switch (x_8) {
-          case 0: {
-            const t_1 = x_5;
-            const t_2 = x_2;
-            x_1 = t_1;
-            x_2 = t_2;
-            continue;
-          }
-          case 1: {
-            const x_10 = lean_unbox(x_7);
-            return x_10;
-          }
-          default: {
-            throw new Error("no matching case");
-          }
-        }
-      }
-      default: {
-        throw new Error("no matching case");
-      }
-    }
-  }
-}
-function l_Slitherlink_Verified_lookup(x_1, x_2) {
-  return lean_unbox(lean_trampoline(l_Slitherlink_Verified_lookup__tc(x_1, x_2)));
-}
 function l_List_mapTR_loop__at__Slitherlink_Verified_decode_spec_0__tc(x_1, x_2, x_3) {
   for (; ; ) {
     switch (lean_tag(x_2)) {
@@ -7343,40 +7018,6 @@ function l_List_filterTR_loop__at__Slitherlink_count_spec_0__tc(x_1, x_2, x_3) {
 }
 function l_List_filterTR_loop__at__Slitherlink_count_spec_0(x_1, x_2, x_3) {
   return lean_trampoline(l_List_filterTR_loop__at__Slitherlink_count_spec_0__tc(x_1, x_2, x_3));
-}
-function l_List_range_loop__tc(x_1, x_2) {
-  for (; ; ) {
-    const x_3 = 0n;
-    const x_4 = lean_nat_dec_eq(x_1, x_3);
-    switch (x_4) {
-      case 1: {
-        lean_dec(x_1);
-        return x_2;
-      }
-      case 0: {
-        const x_5 = 1n;
-        const x_6 = lean_nat_sub(x_1, x_5);
-        lean_dec(x_1);
-        lean_inc(x_6);
-        const x_7 = lean_ctor(1, 2, 0, 0, x_6, x_2);
-        const t_1 = x_6;
-        const t_2 = x_7;
-        x_1 = t_1;
-        x_2 = t_2;
-        continue;
-      }
-      default: {
-        throw new Error("no matching case");
-      }
-    }
-  }
-}
-function l_List_range__tc(x_1) {
-  const x_2 = 0;
-  return { tc: 1, f: l_List_range_loop__tc, a: [x_1, x_2] };
-}
-function l_List_range(x_1) {
-  return lean_trampoline(l_List_range__tc(x_1));
 }
 function l_List_any__at__Slitherlink_expand_spec_0__tc(x_1, x_2) {
   for (; ; ) {
@@ -8476,47 +8117,6 @@ function l_Slitherlink_Verified_fullReject__tc(x_1, x_2, x_3, x_4, x_5) {
 function l_Slitherlink_Verified_fullReject(x_1, x_2, x_3, x_4, x_5) {
   return lean_unbox(lean_trampoline(l_Slitherlink_Verified_fullReject__tc(x_1, x_2, x_3, x_4, x_5)));
 }
-function l_List_get_x63_Internal__redArg__tc(x_1, x_2) {
-  for (; ; ) {
-    switch (lean_tag(x_1)) {
-      case 1: {
-        const x_3 = lean_ctor_get(x_1, 0);
-        const x_4 = lean_ctor_get(x_1, 1);
-        const x_5 = 0n;
-        const x_6 = lean_nat_dec_eq(x_2, x_5);
-        switch (x_6) {
-          case 1: {
-            lean_dec(x_2);
-            lean_inc(x_3);
-            const x_7 = lean_ctor(1, 1, 0, 0, x_3);
-            return x_7;
-          }
-          case 0: {
-            const x_8 = 1n;
-            const x_9 = lean_nat_sub(x_2, x_8);
-            lean_dec(x_2);
-            const t_1 = x_4;
-            const t_2 = x_9;
-            x_1 = t_1;
-            x_2 = t_2;
-            continue;
-          }
-          default: {
-            throw new Error("no matching case");
-          }
-        }
-      }
-      default: {
-        lean_dec(x_2);
-        const x_11 = 0;
-        return x_11;
-      }
-    }
-  }
-}
-function l_List_get_x63_Internal__redArg(x_1, x_2) {
-  return lean_trampoline(l_List_get_x63_Internal__redArg__tc(x_1, x_2));
-}
 function l_Slitherlink_assignments__closed_0() {
   const x_1 = 0;
   const x_2 = lean_ctor(1, 2, 0, 0, x_1, x_1);
@@ -8926,36 +8526,6 @@ function l_List_filterTR_loop__at__Slitherlink_Verified_number_spec_0__tc(x_1, x
 function l_List_filterTR_loop__at__Slitherlink_Verified_number_spec_0(x_1, x_2) {
   return lean_trampoline(l_List_filterTR_loop__at__Slitherlink_Verified_number_spec_0__tc(x_1, x_2));
 }
-function l_List_lengthTRAux__redArg__tc(x_1, x_2) {
-  for (; ; ) {
-    switch (lean_tag(x_1)) {
-      case 0: {
-        return x_2;
-      }
-      case 1: {
-        const x_3 = lean_ctor_get(x_1, 1);
-        const x_4 = 1n;
-        const x_5 = lean_nat_add(x_2, x_4);
-        lean_dec(x_2);
-        const t_1 = x_3;
-        const t_2 = x_5;
-        x_1 = t_1;
-        x_2 = t_2;
-        continue;
-      }
-      default: {
-        throw new Error("no matching case");
-      }
-    }
-  }
-}
-function l_List_lengthTR__redArg__tc(x_1) {
-  const x_2 = 0n;
-  return { tc: 1, f: l_List_lengthTRAux__redArg__tc, a: [x_1, x_2] };
-}
-function l_List_lengthTR__redArg(x_1) {
-  return lean_trampoline(l_List_lengthTR__redArg__tc(x_1));
-}
 function l_Slitherlink_Verified_number__tc(x_1) {
   const x_2 = 0;
   const x_3 = l_List_filterTR_loop__at__Slitherlink_Verified_number_spec_0(x_1, x_2);
@@ -8963,42 +8533,6 @@ function l_Slitherlink_Verified_number__tc(x_1) {
 }
 function l_Slitherlink_Verified_number(x_1) {
   return lean_trampoline(l_Slitherlink_Verified_number__tc(x_1));
-}
-function l_List_elem__at__Lean_Meta_Occurrences_contains_spec_0__tc(x_1, x_2) {
-  for (; ; ) {
-    switch (lean_tag(x_2)) {
-      case 0: {
-        const x_3 = 0;
-        return x_3;
-      }
-      case 1: {
-        const x_4 = lean_ctor_get(x_2, 0);
-        const x_5 = lean_ctor_get(x_2, 1);
-        const x_6 = lean_nat_dec_eq(x_1, x_4);
-        switch (x_6) {
-          case 0: {
-            const t_1 = x_1;
-            const t_2 = x_5;
-            x_1 = t_1;
-            x_2 = t_2;
-            continue;
-          }
-          case 1: {
-            return x_6;
-          }
-          default: {
-            throw new Error("no matching case");
-          }
-        }
-      }
-      default: {
-        throw new Error("no matching case");
-      }
-    }
-  }
-}
-function l_List_elem__at__Lean_Meta_Occurrences_contains_spec_0(x_1, x_2) {
-  return lean_unbox(lean_trampoline(l_List_elem__at__Lean_Meta_Occurrences_contains_spec_0__tc(x_1, x_2)));
 }
 function l_List_zipWith__at__List_zip_spec_0__redArg(x_1, x_2) {
   switch (lean_tag(x_1)) {
@@ -9393,103 +8927,6 @@ function l_Slitherlink_Verified_opposite(x_1) {
       throw new Error("no matching case");
     }
   }
-}
-function l_List_elem__at__Slitherlink_Verified_reduce_spec_1__tc(x_1, x_2) {
-  for (; ; ) {
-    switch (lean_tag(x_2)) {
-      case 0: {
-        const x_3 = 0;
-        return x_3;
-      }
-      case 1: {
-        const x_4 = lean_ctor_get(x_2, 0);
-        const x_5 = lean_ctor_get(x_2, 1);
-        const x_9 = lean_ctor_get(x_1, 0);
-        const x_10 = lean_ctor_get(x_1, 1);
-        const x_11 = lean_ctor_get(x_4, 0);
-        const x_12 = lean_ctor_get(x_4, 1);
-        const x_13 = lean_nat_dec_eq(x_9, x_11);
-        switch (x_13) {
-          case 0: {
-            const t_1 = x_1;
-            const t_2 = x_5;
-            x_1 = t_1;
-            x_2 = t_2;
-            continue;
-          }
-          case 1: {
-            const x_15 = lean_unbox(x_12);
-            switch (x_15) {
-              case 0: {
-                const x_16 = lean_unbox(x_10);
-                switch (x_16) {
-                  case 0: {
-                    const x_7 = x_13;
-                    switch (x_7) {
-                      case 0: {
-                        const t_1 = x_1;
-                        const t_2 = x_5;
-                        x_1 = t_1;
-                        x_2 = t_2;
-                        continue;
-                      }
-                      case 1: {
-                        return x_7;
-                      }
-                      default: {
-                        throw new Error("no matching case");
-                      }
-                    }
-                  }
-                  case 1: {
-                    const t_1 = x_1;
-                    const t_2 = x_5;
-                    x_1 = t_1;
-                    x_2 = t_2;
-                    continue;
-                  }
-                  default: {
-                    throw new Error("no matching case");
-                  }
-                }
-              }
-              case 1: {
-                const x_18 = lean_unbox(x_10);
-                const x_7 = x_18;
-                switch (x_7) {
-                  case 0: {
-                    const t_1 = x_1;
-                    const t_2 = x_5;
-                    x_1 = t_1;
-                    x_2 = t_2;
-                    continue;
-                  }
-                  case 1: {
-                    return x_7;
-                  }
-                  default: {
-                    throw new Error("no matching case");
-                  }
-                }
-              }
-              default: {
-                throw new Error("no matching case");
-              }
-            }
-          }
-          default: {
-            throw new Error("no matching case");
-          }
-        }
-      }
-      default: {
-        throw new Error("no matching case");
-      }
-    }
-  }
-}
-function l_List_elem__at__Slitherlink_Verified_reduce_spec_1(x_1, x_2) {
-  return lean_unbox(lean_trampoline(l_List_elem__at__Slitherlink_Verified_reduce_spec_1__tc(x_1, x_2)));
 }
 function l_List_all__at__Slitherlink_Verified_compatible_spec_0__tc(x_1, x_2) {
   for (; ; ) {
@@ -24166,66 +23603,6 @@ function l_Slitherlink_Verified_refuteFlat__closed_0() {
   const x_2 = lean_ctor(1, 1, 0, 0, x_1);
   return x_2;
 }
-function l_List_beq__at__Slitherlink_flood_spec_0__tc(x_1, x_2) {
-  for (; ; ) {
-    switch (lean_tag(x_1)) {
-      case 0: {
-        switch (lean_tag(x_2)) {
-          case 0: {
-            const x_3 = 1;
-            return x_3;
-          }
-          case 1: {
-            const x_4 = 0;
-            return x_4;
-          }
-          default: {
-            throw new Error("no matching case");
-          }
-        }
-      }
-      case 1: {
-        switch (lean_tag(x_2)) {
-          case 0: {
-            const x_5 = 0;
-            return x_5;
-          }
-          case 1: {
-            const x_6 = lean_ctor_get(x_1, 0);
-            const x_7 = lean_ctor_get(x_1, 1);
-            const x_8 = lean_ctor_get(x_2, 0);
-            const x_9 = lean_ctor_get(x_2, 1);
-            const x_10 = lean_nat_dec_eq(x_6, x_8);
-            switch (x_10) {
-              case 0: {
-                return x_10;
-              }
-              case 1: {
-                const t_1 = x_7;
-                const t_2 = x_9;
-                x_1 = t_1;
-                x_2 = t_2;
-                continue;
-              }
-              default: {
-                throw new Error("no matching case");
-              }
-            }
-          }
-          default: {
-            throw new Error("no matching case");
-          }
-        }
-      }
-      default: {
-        throw new Error("no matching case");
-      }
-    }
-  }
-}
-function l_List_beq__at__Slitherlink_flood_spec_0(x_1, x_2) {
-  return lean_unbox(lean_trampoline(l_List_beq__at__Slitherlink_flood_spec_0__tc(x_1, x_2)));
-}
 function l_List_beq__at__Option_instBEq_beq__at__Slitherlink_Verified_certificate_spec_1_spec_1__tc(x_1, x_2) {
   for (; ; ) {
     switch (lean_tag(x_1)) {
@@ -24336,6 +23713,1344 @@ function l_Slitherlink_Verified_refuteFlat__tc(x_1, x_2, x_3, x_4, x_5, x_6, x_7
 function l_Slitherlink_Verified_refuteFlat(x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8) {
   return lean_unbox(lean_trampoline(l_Slitherlink_Verified_refuteFlat__tc(x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8)));
 }
+function l_List_lengthTRAux__redArg__tc(x_1, x_2) {
+  for (; ; ) {
+    switch (lean_tag(x_1)) {
+      case 0: {
+        return x_2;
+      }
+      case 1: {
+        const x_3 = lean_ctor_get(x_1, 1);
+        const x_4 = 1n;
+        const x_5 = lean_nat_add(x_2, x_4);
+        lean_dec(x_2);
+        const t_1 = x_3;
+        const t_2 = x_5;
+        x_1 = t_1;
+        x_2 = t_2;
+        continue;
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_List_lengthTR__redArg__tc(x_1) {
+  const x_2 = 0n;
+  return { tc: 1, f: l_List_lengthTRAux__redArg__tc, a: [x_1, x_2] };
+}
+function l_List_lengthTR__redArg(x_1) {
+  return lean_trampoline(l_List_lengthTR__redArg__tc(x_1));
+}
+function l_List_range_loop__tc(x_1, x_2) {
+  for (; ; ) {
+    const x_3 = 0n;
+    const x_4 = lean_nat_dec_eq(x_1, x_3);
+    switch (x_4) {
+      case 1: {
+        lean_dec(x_1);
+        return x_2;
+      }
+      case 0: {
+        const x_5 = 1n;
+        const x_6 = lean_nat_sub(x_1, x_5);
+        lean_dec(x_1);
+        lean_inc(x_6);
+        const x_7 = lean_ctor(1, 2, 0, 0, x_6, x_2);
+        const t_1 = x_6;
+        const t_2 = x_7;
+        x_1 = t_1;
+        x_2 = t_2;
+        continue;
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_List_range__tc(x_1) {
+  const x_2 = 0;
+  return { tc: 1, f: l_List_range_loop__tc, a: [x_1, x_2] };
+}
+function l_List_range(x_1) {
+  return lean_trampoline(l_List_range__tc(x_1));
+}
+function l_Slitherlink_Verified_parseMarks__closed_0() {
+  const x_2 = [];
+  return x_2;
+}
+function l_List_get_x63_Internal__redArg__tc(x_1, x_2) {
+  for (; ; ) {
+    switch (lean_tag(x_1)) {
+      case 1: {
+        const x_3 = lean_ctor_get(x_1, 0);
+        const x_4 = lean_ctor_get(x_1, 1);
+        const x_5 = 0n;
+        const x_6 = lean_nat_dec_eq(x_2, x_5);
+        switch (x_6) {
+          case 1: {
+            lean_dec(x_2);
+            lean_inc(x_3);
+            const x_7 = lean_ctor(1, 1, 0, 0, x_3);
+            return x_7;
+          }
+          case 0: {
+            const x_8 = 1n;
+            const x_9 = lean_nat_sub(x_2, x_8);
+            lean_dec(x_2);
+            const t_1 = x_4;
+            const t_2 = x_9;
+            x_1 = t_1;
+            x_2 = t_2;
+            continue;
+          }
+          default: {
+            throw new Error("no matching case");
+          }
+        }
+      }
+      default: {
+        lean_dec(x_2);
+        const x_11 = 0;
+        return x_11;
+      }
+    }
+  }
+}
+function l_List_get_x63_Internal__redArg(x_1, x_2) {
+  return lean_trampoline(l_List_get_x63_Internal__redArg__tc(x_1, x_2));
+}
+function l_List_filterMapTR_go__at__Slitherlink_Verified_parseMarks_spec_0__tc(x_1, x_2, x_3) {
+  for (; ; ) {
+    switch (lean_tag(x_2)) {
+      case 0: {
+        const x_4 = lean_array_to_list(x_3);
+        return x_4;
+      }
+      case 1: {
+        const x_5 = lean_ctor_get(x_2, 0);
+        const x_6 = lean_ctor_get(x_2, 1);
+        const x_31 = lean_is_shared(x_2);
+        switch (x_31) {
+          case 0: {
+            const x_8 = x_2;
+            const x_9 = x_31;
+            lean_inc(x_5);
+            const x_14 = l_List_get_x63_Internal__redArg(x_1, x_5);
+            switch (lean_tag(x_14)) {
+              case 1: {
+                const x_15 = lean_ctor_get(x_14, 0);
+                lean_inc(x_15);
+                lean_dec(x_14);
+                const x_16 = 1n;
+                const x_17 = lean_nat_dec_eq(x_15, x_16);
+                switch (x_17) {
+                  case 0: {
+                    const x_18 = 2n;
+                    const x_19 = lean_nat_dec_eq(x_15, x_18);
+                    lean_dec(x_15);
+                    switch (x_19) {
+                      case 0: {
+                        lean_dec(x_5);
+                        const t_1 = x_1;
+                        const t_2 = x_6;
+                        const t_3 = x_3;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      case 1: {
+                        const x_21 = x_19;
+                        switch (x_9) {
+                          case 0: {
+                            lean_ctor_set_tag(x_8, 0);
+                            lean_ctor_set(x_8, 1, x_21);
+                            const x_23 = x_8;
+                            const x_11 = x_23;
+                            const x_12 = lean_array_push(x_3, x_11);
+                            const t_1 = x_1;
+                            const t_2 = x_6;
+                            const t_3 = x_12;
+                            x_1 = t_1;
+                            x_2 = t_2;
+                            x_3 = t_3;
+                            continue;
+                          }
+                          case 1: {
+                            const x_24 = lean_ctor(0, 2, 0, 0, x_5, x_21);
+                            const x_23 = x_24;
+                            const x_11 = x_23;
+                            const x_12 = lean_array_push(x_3, x_11);
+                            const t_1 = x_1;
+                            const t_2 = x_6;
+                            const t_3 = x_12;
+                            x_1 = t_1;
+                            x_2 = t_2;
+                            x_3 = t_3;
+                            continue;
+                          }
+                          default: {
+                            throw new Error("no matching case");
+                          }
+                        }
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  case 1: {
+                    lean_dec(x_15);
+                    const x_25 = 0;
+                    const x_26 = x_25;
+                    switch (x_9) {
+                      case 0: {
+                        lean_ctor_set_tag(x_8, 0);
+                        lean_ctor_set(x_8, 1, x_26);
+                        const x_28 = x_8;
+                        const x_11 = x_28;
+                        const x_12 = lean_array_push(x_3, x_11);
+                        const t_1 = x_1;
+                        const t_2 = x_6;
+                        const t_3 = x_12;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      case 1: {
+                        const x_29 = lean_ctor(0, 2, 0, 0, x_5, x_26);
+                        const x_28 = x_29;
+                        const x_11 = x_28;
+                        const x_12 = lean_array_push(x_3, x_11);
+                        const t_1 = x_1;
+                        const t_2 = x_6;
+                        const t_3 = x_12;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  default: {
+                    throw new Error("no matching case");
+                  }
+                }
+              }
+              default: {
+                lean_dec(x_14);
+                lean_dec(x_5);
+                const t_1 = x_1;
+                const t_2 = x_6;
+                const t_3 = x_3;
+                x_1 = t_1;
+                x_2 = t_2;
+                x_3 = t_3;
+                continue;
+              }
+            }
+          }
+          case 1: {
+            lean_inc(x_6);
+            lean_inc(x_5);
+            lean_dec(x_2);
+            const x_8 = void 0;
+            const x_9 = x_31;
+            lean_inc(x_5);
+            const x_14 = l_List_get_x63_Internal__redArg(x_1, x_5);
+            switch (lean_tag(x_14)) {
+              case 1: {
+                const x_15 = lean_ctor_get(x_14, 0);
+                lean_inc(x_15);
+                lean_dec(x_14);
+                const x_16 = 1n;
+                const x_17 = lean_nat_dec_eq(x_15, x_16);
+                switch (x_17) {
+                  case 0: {
+                    const x_18 = 2n;
+                    const x_19 = lean_nat_dec_eq(x_15, x_18);
+                    lean_dec(x_15);
+                    switch (x_19) {
+                      case 0: {
+                        lean_dec(x_5);
+                        const t_1 = x_1;
+                        const t_2 = x_6;
+                        const t_3 = x_3;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      case 1: {
+                        const x_21 = x_19;
+                        switch (x_9) {
+                          case 0: {
+                            lean_ctor_set_tag(x_8, 0);
+                            lean_ctor_set(x_8, 1, x_21);
+                            const x_23 = x_8;
+                            const x_11 = x_23;
+                            const x_12 = lean_array_push(x_3, x_11);
+                            const t_1 = x_1;
+                            const t_2 = x_6;
+                            const t_3 = x_12;
+                            x_1 = t_1;
+                            x_2 = t_2;
+                            x_3 = t_3;
+                            continue;
+                          }
+                          case 1: {
+                            const x_24 = lean_ctor(0, 2, 0, 0, x_5, x_21);
+                            const x_23 = x_24;
+                            const x_11 = x_23;
+                            const x_12 = lean_array_push(x_3, x_11);
+                            const t_1 = x_1;
+                            const t_2 = x_6;
+                            const t_3 = x_12;
+                            x_1 = t_1;
+                            x_2 = t_2;
+                            x_3 = t_3;
+                            continue;
+                          }
+                          default: {
+                            throw new Error("no matching case");
+                          }
+                        }
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  case 1: {
+                    lean_dec(x_15);
+                    const x_25 = 0;
+                    const x_26 = x_25;
+                    switch (x_9) {
+                      case 0: {
+                        lean_ctor_set_tag(x_8, 0);
+                        lean_ctor_set(x_8, 1, x_26);
+                        const x_28 = x_8;
+                        const x_11 = x_28;
+                        const x_12 = lean_array_push(x_3, x_11);
+                        const t_1 = x_1;
+                        const t_2 = x_6;
+                        const t_3 = x_12;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      case 1: {
+                        const x_29 = lean_ctor(0, 2, 0, 0, x_5, x_26);
+                        const x_28 = x_29;
+                        const x_11 = x_28;
+                        const x_12 = lean_array_push(x_3, x_11);
+                        const t_1 = x_1;
+                        const t_2 = x_6;
+                        const t_3 = x_12;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  default: {
+                    throw new Error("no matching case");
+                  }
+                }
+              }
+              default: {
+                lean_dec(x_14);
+                lean_dec(x_5);
+                const t_1 = x_1;
+                const t_2 = x_6;
+                const t_3 = x_3;
+                x_1 = t_1;
+                x_2 = t_2;
+                x_3 = t_3;
+                continue;
+              }
+            }
+          }
+          default: {
+            throw new Error("no matching case");
+          }
+        }
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_Slitherlink_Verified_parseMarks__tc(x_1) {
+  const x_2 = l_List_lengthTR__redArg(x_1);
+  const x_3 = l_List_range(x_2);
+  const x_4 = l_Slitherlink_Verified_parseMarks__closed_0();
+  lean_inc(x_4);
+  return { tc: 1, f: l_List_filterMapTR_go__at__Slitherlink_Verified_parseMarks_spec_0__tc, a: [x_1, x_3, x_4] };
+}
+function l_Slitherlink_Verified_parseMarks(x_1) {
+  return lean_trampoline(l_Slitherlink_Verified_parseMarks__tc(x_1));
+}
+function l_Slitherlink_Verified_toggleMany__tc(x_1, x_2) {
+  for (; ; ) {
+    switch (lean_tag(x_1)) {
+      case 0: {
+        return x_2;
+      }
+      case 1: {
+        const x_3 = lean_ctor_get(x_1, 0);
+        lean_inc(x_3);
+        const x_4 = lean_ctor_get(x_1, 1);
+        lean_inc(x_4);
+        lean_dec(x_1);
+        const x_5 = l_Slitherlink_Verified_toggle(x_3, x_2);
+        const t_1 = x_4;
+        const t_2 = x_5;
+        x_1 = t_1;
+        x_2 = t_2;
+        continue;
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_Slitherlink_Verified_toggleMany(x_1, x_2) {
+  return lean_trampoline(l_Slitherlink_Verified_toggleMany__tc(x_1, x_2));
+}
+function l_Slitherlink_Verified_parityBoundary__tc(x_1, x_2) {
+  for (; ; ) {
+    switch (lean_tag(x_1)) {
+      case 0: {
+        return x_2;
+      }
+      case 1: {
+        const x_3 = lean_ctor_get(x_1, 0);
+        lean_inc(x_3);
+        const x_4 = lean_ctor_get(x_1, 1);
+        lean_inc(x_4);
+        lean_dec(x_1);
+        const x_5 = l_Slitherlink_Verified_toggleMany(x_3, x_2);
+        const t_1 = x_4;
+        const t_2 = x_5;
+        x_1 = t_1;
+        x_2 = t_2;
+        continue;
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_Slitherlink_Verified_parityBoundary(x_1, x_2) {
+  return lean_trampoline(l_Slitherlink_Verified_parityBoundary__tc(x_1, x_2));
+}
+function l_Slitherlink_Verified_toggle(x_1, x_2) {
+  switch (lean_tag(x_2)) {
+    case 0: {
+      const x_3 = lean_ctor(1, 2, 0, 0, x_1, x_2);
+      return x_3;
+    }
+    case 1: {
+      const x_4 = lean_ctor_get(x_2, 0);
+      const x_5 = lean_ctor_get(x_2, 1);
+      const x_14 = lean_is_shared(x_2);
+      switch (x_14) {
+        case 0: {
+          const x_7 = x_2;
+          const x_8 = x_14;
+          const x_9 = lean_nat_dec_eq(x_1, x_4);
+          switch (x_9) {
+            case 0: {
+              const x_10 = l_Slitherlink_Verified_toggle(x_1, x_5);
+              switch (x_8) {
+                case 0: {
+                  lean_ctor_set(x_7, 1, x_10);
+                  const x_12 = x_7;
+                  return x_12;
+                }
+                case 1: {
+                  const x_13 = lean_ctor(1, 2, 0, 0, x_4, x_10);
+                  const x_12 = x_13;
+                  return x_12;
+                }
+                default: {
+                  throw new Error("no matching case");
+                }
+              }
+            }
+            case 1: {
+              lean_dec(x_4);
+              lean_dec(x_1);
+              return x_5;
+            }
+            default: {
+              throw new Error("no matching case");
+            }
+          }
+        }
+        case 1: {
+          lean_inc(x_5);
+          lean_inc(x_4);
+          lean_dec(x_2);
+          const x_7 = void 0;
+          const x_8 = x_14;
+          const x_9 = lean_nat_dec_eq(x_1, x_4);
+          switch (x_9) {
+            case 0: {
+              const x_10 = l_Slitherlink_Verified_toggle(x_1, x_5);
+              switch (x_8) {
+                case 0: {
+                  lean_ctor_set(x_7, 1, x_10);
+                  const x_12 = x_7;
+                  return x_12;
+                }
+                case 1: {
+                  const x_13 = lean_ctor(1, 2, 0, 0, x_4, x_10);
+                  const x_12 = x_13;
+                  return x_12;
+                }
+                default: {
+                  throw new Error("no matching case");
+                }
+              }
+            }
+            case 1: {
+              lean_dec(x_4);
+              lean_dec(x_1);
+              return x_5;
+            }
+            default: {
+              throw new Error("no matching case");
+            }
+          }
+        }
+        default: {
+          throw new Error("no matching case");
+        }
+      }
+    }
+    default: {
+      throw new Error("no matching case");
+    }
+  }
+}
+function l_List_elem__at__Slitherlink_Verified_reduce_spec_1__tc(x_1, x_2) {
+  for (; ; ) {
+    switch (lean_tag(x_2)) {
+      case 0: {
+        const x_3 = 0;
+        return x_3;
+      }
+      case 1: {
+        const x_4 = lean_ctor_get(x_2, 0);
+        const x_5 = lean_ctor_get(x_2, 1);
+        const x_9 = lean_ctor_get(x_1, 0);
+        const x_10 = lean_ctor_get(x_1, 1);
+        const x_11 = lean_ctor_get(x_4, 0);
+        const x_12 = lean_ctor_get(x_4, 1);
+        const x_13 = lean_nat_dec_eq(x_9, x_11);
+        switch (x_13) {
+          case 0: {
+            const t_1 = x_1;
+            const t_2 = x_5;
+            x_1 = t_1;
+            x_2 = t_2;
+            continue;
+          }
+          case 1: {
+            const x_15 = lean_unbox(x_12);
+            switch (x_15) {
+              case 0: {
+                const x_16 = lean_unbox(x_10);
+                switch (x_16) {
+                  case 0: {
+                    const x_7 = x_13;
+                    switch (x_7) {
+                      case 0: {
+                        const t_1 = x_1;
+                        const t_2 = x_5;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        continue;
+                      }
+                      case 1: {
+                        return x_7;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  case 1: {
+                    const t_1 = x_1;
+                    const t_2 = x_5;
+                    x_1 = t_1;
+                    x_2 = t_2;
+                    continue;
+                  }
+                  default: {
+                    throw new Error("no matching case");
+                  }
+                }
+              }
+              case 1: {
+                const x_18 = lean_unbox(x_10);
+                const x_7 = x_18;
+                switch (x_7) {
+                  case 0: {
+                    const t_1 = x_1;
+                    const t_2 = x_5;
+                    x_1 = t_1;
+                    x_2 = t_2;
+                    continue;
+                  }
+                  case 1: {
+                    return x_7;
+                  }
+                  default: {
+                    throw new Error("no matching case");
+                  }
+                }
+              }
+              default: {
+                throw new Error("no matching case");
+              }
+            }
+          }
+          default: {
+            throw new Error("no matching case");
+          }
+        }
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_List_elem__at__Slitherlink_Verified_reduce_spec_1(x_1, x_2) {
+  return lean_unbox(lean_trampoline(l_List_elem__at__Slitherlink_Verified_reduce_spec_1__tc(x_1, x_2)));
+}
+function l_List_all__at__Slitherlink_Verified_parityCheck_spec_0__tc(x_1, x_2, x_3) {
+  for (; ; ) {
+    switch (lean_tag(x_3)) {
+      case 0: {
+        const x_4 = 1;
+        return x_4;
+      }
+      case 1: {
+        const x_5 = lean_ctor_get(x_3, 0);
+        const x_6 = lean_ctor_get(x_3, 1);
+        const x_22 = lean_is_shared(x_3);
+        switch (x_22) {
+          case 0: {
+            const x_8 = x_3;
+            const x_9 = x_22;
+            const x_13 = 0;
+            const x_14 = x_13;
+            lean_inc(x_5);
+            switch (x_9) {
+              case 0: {
+                lean_ctor_set_tag(x_8, 0);
+                lean_ctor_set(x_8, 1, x_14);
+                const x_16 = x_8;
+                const x_17 = l_List_elem__at__Slitherlink_Verified_reduce_spec_1(x_16, x_1);
+                lean_dec(x_16);
+                switch (x_17) {
+                  case 0: {
+                    const x_18 = x_2;
+                    const x_19 = lean_ctor(0, 2, 0, 0, x_5, x_18);
+                    const x_20 = l_List_elem__at__Slitherlink_Verified_reduce_spec_1(x_19, x_1);
+                    lean_dec(x_19);
+                    const x_11 = x_20;
+                    switch (x_11) {
+                      case 0: {
+                        lean_dec(x_6);
+                        return x_11;
+                      }
+                      case 1: {
+                        const t_1 = x_1;
+                        const t_2 = x_2;
+                        const t_3 = x_6;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  case 1: {
+                    lean_dec(x_5);
+                    const x_11 = x_17;
+                    switch (x_11) {
+                      case 0: {
+                        lean_dec(x_6);
+                        return x_11;
+                      }
+                      case 1: {
+                        const t_1 = x_1;
+                        const t_2 = x_2;
+                        const t_3 = x_6;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  default: {
+                    throw new Error("no matching case");
+                  }
+                }
+              }
+              case 1: {
+                const x_21 = lean_ctor(0, 2, 0, 0, x_5, x_14);
+                const x_16 = x_21;
+                const x_17 = l_List_elem__at__Slitherlink_Verified_reduce_spec_1(x_16, x_1);
+                lean_dec(x_16);
+                switch (x_17) {
+                  case 0: {
+                    const x_18 = x_2;
+                    const x_19 = lean_ctor(0, 2, 0, 0, x_5, x_18);
+                    const x_20 = l_List_elem__at__Slitherlink_Verified_reduce_spec_1(x_19, x_1);
+                    lean_dec(x_19);
+                    const x_11 = x_20;
+                    switch (x_11) {
+                      case 0: {
+                        lean_dec(x_6);
+                        return x_11;
+                      }
+                      case 1: {
+                        const t_1 = x_1;
+                        const t_2 = x_2;
+                        const t_3 = x_6;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  case 1: {
+                    lean_dec(x_5);
+                    const x_11 = x_17;
+                    switch (x_11) {
+                      case 0: {
+                        lean_dec(x_6);
+                        return x_11;
+                      }
+                      case 1: {
+                        const t_1 = x_1;
+                        const t_2 = x_2;
+                        const t_3 = x_6;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  default: {
+                    throw new Error("no matching case");
+                  }
+                }
+              }
+              default: {
+                throw new Error("no matching case");
+              }
+            }
+          }
+          case 1: {
+            lean_inc(x_6);
+            lean_inc(x_5);
+            lean_dec(x_3);
+            const x_8 = void 0;
+            const x_9 = x_22;
+            const x_13 = 0;
+            const x_14 = x_13;
+            lean_inc(x_5);
+            switch (x_9) {
+              case 0: {
+                lean_ctor_set_tag(x_8, 0);
+                lean_ctor_set(x_8, 1, x_14);
+                const x_16 = x_8;
+                const x_17 = l_List_elem__at__Slitherlink_Verified_reduce_spec_1(x_16, x_1);
+                lean_dec(x_16);
+                switch (x_17) {
+                  case 0: {
+                    const x_18 = x_2;
+                    const x_19 = lean_ctor(0, 2, 0, 0, x_5, x_18);
+                    const x_20 = l_List_elem__at__Slitherlink_Verified_reduce_spec_1(x_19, x_1);
+                    lean_dec(x_19);
+                    const x_11 = x_20;
+                    switch (x_11) {
+                      case 0: {
+                        lean_dec(x_6);
+                        return x_11;
+                      }
+                      case 1: {
+                        const t_1 = x_1;
+                        const t_2 = x_2;
+                        const t_3 = x_6;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  case 1: {
+                    lean_dec(x_5);
+                    const x_11 = x_17;
+                    switch (x_11) {
+                      case 0: {
+                        lean_dec(x_6);
+                        return x_11;
+                      }
+                      case 1: {
+                        const t_1 = x_1;
+                        const t_2 = x_2;
+                        const t_3 = x_6;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  default: {
+                    throw new Error("no matching case");
+                  }
+                }
+              }
+              case 1: {
+                const x_21 = lean_ctor(0, 2, 0, 0, x_5, x_14);
+                const x_16 = x_21;
+                const x_17 = l_List_elem__at__Slitherlink_Verified_reduce_spec_1(x_16, x_1);
+                lean_dec(x_16);
+                switch (x_17) {
+                  case 0: {
+                    const x_18 = x_2;
+                    const x_19 = lean_ctor(0, 2, 0, 0, x_5, x_18);
+                    const x_20 = l_List_elem__at__Slitherlink_Verified_reduce_spec_1(x_19, x_1);
+                    lean_dec(x_19);
+                    const x_11 = x_20;
+                    switch (x_11) {
+                      case 0: {
+                        lean_dec(x_6);
+                        return x_11;
+                      }
+                      case 1: {
+                        const t_1 = x_1;
+                        const t_2 = x_2;
+                        const t_3 = x_6;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  case 1: {
+                    lean_dec(x_5);
+                    const x_11 = x_17;
+                    switch (x_11) {
+                      case 0: {
+                        lean_dec(x_6);
+                        return x_11;
+                      }
+                      case 1: {
+                        const t_1 = x_1;
+                        const t_2 = x_2;
+                        const t_3 = x_6;
+                        x_1 = t_1;
+                        x_2 = t_2;
+                        x_3 = t_3;
+                        continue;
+                      }
+                      default: {
+                        throw new Error("no matching case");
+                      }
+                    }
+                  }
+                  default: {
+                    throw new Error("no matching case");
+                  }
+                }
+              }
+              default: {
+                throw new Error("no matching case");
+              }
+            }
+          }
+          default: {
+            throw new Error("no matching case");
+          }
+        }
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_List_all__at__Slitherlink_Verified_parityCheck_spec_0(x_1, x_2, x_3) {
+  return lean_unbox(lean_trampoline(l_List_all__at__Slitherlink_Verified_parityCheck_spec_0__tc(x_1, x_2, x_3)));
+}
+function l_Slitherlink_Verified_lookup__tc(x_1, x_2) {
+  for (; ; ) {
+    switch (lean_tag(x_1)) {
+      case 0: {
+        const x_3 = 0;
+        return x_3;
+      }
+      case 1: {
+        const x_4 = lean_ctor_get(x_1, 0);
+        const x_5 = lean_ctor_get(x_1, 1);
+        const x_6 = lean_ctor_get(x_4, 0);
+        const x_7 = lean_ctor_get(x_4, 1);
+        const x_8 = lean_nat_dec_eq(x_6, x_2);
+        switch (x_8) {
+          case 0: {
+            const t_1 = x_5;
+            const t_2 = x_2;
+            x_1 = t_1;
+            x_2 = t_2;
+            continue;
+          }
+          case 1: {
+            const x_10 = lean_unbox(x_7);
+            return x_10;
+          }
+          default: {
+            throw new Error("no matching case");
+          }
+        }
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_Slitherlink_Verified_lookup(x_1, x_2) {
+  return lean_unbox(lean_trampoline(l_Slitherlink_Verified_lookup__tc(x_1, x_2)));
+}
+function l_Slitherlink_Verified_lookup__boxed(x_1, x_2) {
+  const x_3 = l_Slitherlink_Verified_lookup(x_1, x_2);
+  lean_dec(x_2);
+  lean_dec(x_1);
+  const x_4 = x_3;
+  return x_4;
+}
+function l_Slitherlink_Verified_parity(x_1, x_2) {
+  switch (lean_tag(x_2)) {
+    case 0: {
+      lean_dec(x_1);
+      const x_7 = 0;
+      return x_7;
+    }
+    case 1: {
+      const x_8 = lean_ctor_get(x_2, 0);
+      lean_inc(x_8);
+      const x_9 = lean_ctor_get(x_2, 1);
+      lean_inc(x_9);
+      lean_dec(x_2);
+      lean_inc(x_1);
+      const x_10 = lean_trampoline(lean_apply(x_1, [x_8]));
+      const x_11 = l_Slitherlink_Verified_parity(x_1, x_9);
+      switch (x_11) {
+        case 0: {
+          const x_12 = lean_unbox(x_10);
+          switch (x_12) {
+            case 0: {
+              const x_13 = lean_unbox(x_10);
+              return x_13;
+            }
+            case 1: {
+              const x_4 = x_11;
+              switch (x_4) {
+                case 0: {
+                  const x_5 = 1;
+                  return x_5;
+                }
+                case 1: {
+                  const x_6 = 0;
+                  return x_6;
+                }
+                default: {
+                  throw new Error("no matching case");
+                }
+              }
+            }
+            default: {
+              throw new Error("no matching case");
+            }
+          }
+        }
+        case 1: {
+          const x_14 = lean_unbox(x_10);
+          const x_4 = x_14;
+          switch (x_4) {
+            case 0: {
+              const x_5 = 1;
+              return x_5;
+            }
+            case 1: {
+              const x_6 = 0;
+              return x_6;
+            }
+            default: {
+              throw new Error("no matching case");
+            }
+          }
+        }
+        default: {
+          throw new Error("no matching case");
+        }
+      }
+    }
+    default: {
+      throw new Error("no matching case");
+    }
+  }
+}
+function l_List_beq__at__Slitherlink_flood_spec_0__tc(x_1, x_2) {
+  for (; ; ) {
+    switch (lean_tag(x_1)) {
+      case 0: {
+        switch (lean_tag(x_2)) {
+          case 0: {
+            const x_3 = 1;
+            return x_3;
+          }
+          case 1: {
+            const x_4 = 0;
+            return x_4;
+          }
+          default: {
+            throw new Error("no matching case");
+          }
+        }
+      }
+      case 1: {
+        switch (lean_tag(x_2)) {
+          case 0: {
+            const x_5 = 0;
+            return x_5;
+          }
+          case 1: {
+            const x_6 = lean_ctor_get(x_1, 0);
+            const x_7 = lean_ctor_get(x_1, 1);
+            const x_8 = lean_ctor_get(x_2, 0);
+            const x_9 = lean_ctor_get(x_2, 1);
+            const x_10 = lean_nat_dec_eq(x_6, x_8);
+            switch (x_10) {
+              case 0: {
+                return x_10;
+              }
+              case 1: {
+                const t_1 = x_7;
+                const t_2 = x_9;
+                x_1 = t_1;
+                x_2 = t_2;
+                continue;
+              }
+              default: {
+                throw new Error("no matching case");
+              }
+            }
+          }
+          default: {
+            throw new Error("no matching case");
+          }
+        }
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_List_beq__at__Slitherlink_flood_spec_0(x_1, x_2) {
+  return lean_unbox(lean_trampoline(l_List_beq__at__Slitherlink_flood_spec_0__tc(x_1, x_2)));
+}
+function l_List_elem__at__Slitherlink_Verified_parityCheck_spec_1__tc(x_1, x_2) {
+  for (; ; ) {
+    switch (lean_tag(x_2)) {
+      case 0: {
+        const x_3 = 0;
+        return x_3;
+      }
+      case 1: {
+        const x_4 = lean_ctor_get(x_2, 0);
+        const x_5 = lean_ctor_get(x_2, 1);
+        const x_6 = l_List_beq__at__Slitherlink_flood_spec_0(x_1, x_4);
+        switch (x_6) {
+          case 0: {
+            const t_1 = x_1;
+            const t_2 = x_5;
+            x_1 = t_1;
+            x_2 = t_2;
+            continue;
+          }
+          case 1: {
+            return x_6;
+          }
+          default: {
+            throw new Error("no matching case");
+          }
+        }
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_List_elem__at__Slitherlink_Verified_parityCheck_spec_1(x_1, x_2) {
+  return lean_unbox(lean_trampoline(l_List_elem__at__Slitherlink_Verified_parityCheck_spec_1__tc(x_1, x_2)));
+}
+function l_List_all__at__Slitherlink_Verified_parityCheck_spec_2__tc(x_1, x_2) {
+  for (; ; ) {
+    switch (lean_tag(x_2)) {
+      case 0: {
+        const x_3 = 1;
+        return x_3;
+      }
+      case 1: {
+        const x_4 = lean_ctor_get(x_2, 0);
+        const x_5 = lean_ctor_get(x_2, 1);
+        const x_6 = l_List_elem__at__Slitherlink_Verified_parityCheck_spec_1(x_4, x_1);
+        switch (x_6) {
+          case 0: {
+            return x_6;
+          }
+          case 1: {
+            const t_1 = x_1;
+            const t_2 = x_5;
+            x_1 = t_1;
+            x_2 = t_2;
+            continue;
+          }
+          default: {
+            throw new Error("no matching case");
+          }
+        }
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_List_all__at__Slitherlink_Verified_parityCheck_spec_2(x_1, x_2) {
+  return lean_unbox(lean_trampoline(l_List_all__at__Slitherlink_Verified_parityCheck_spec_2__tc(x_1, x_2)));
+}
+function l_List_elem__at__Lean_Meta_Occurrences_contains_spec_0__tc(x_1, x_2) {
+  for (; ; ) {
+    switch (lean_tag(x_2)) {
+      case 0: {
+        const x_3 = 0;
+        return x_3;
+      }
+      case 1: {
+        const x_4 = lean_ctor_get(x_2, 0);
+        const x_5 = lean_ctor_get(x_2, 1);
+        const x_6 = lean_nat_dec_eq(x_1, x_4);
+        switch (x_6) {
+          case 0: {
+            const t_1 = x_1;
+            const t_2 = x_5;
+            x_1 = t_1;
+            x_2 = t_2;
+            continue;
+          }
+          case 1: {
+            return x_6;
+          }
+          default: {
+            throw new Error("no matching case");
+          }
+        }
+      }
+      default: {
+        throw new Error("no matching case");
+      }
+    }
+  }
+}
+function l_List_elem__at__Lean_Meta_Occurrences_contains_spec_0(x_1, x_2) {
+  return lean_unbox(lean_trampoline(l_List_elem__at__Lean_Meta_Occurrences_contains_spec_0__tc(x_1, x_2)));
+}
+function l_Slitherlink_Verified_parityCheck__tc(x_1, x_2, x_3, x_4, x_5) {
+  const x_6 = 0;
+  lean_inc(x_2);
+  const x_7 = l_Slitherlink_Verified_parityBoundary(x_2, x_6);
+  lean_inc(x_7);
+  lean_inc(x_4);
+  const x_8 = l_Slitherlink_Verified_toggle(x_4, x_7);
+  const x_14 = l_List_all__at__Slitherlink_Verified_parityCheck_spec_2(x_1, x_2);
+  lean_dec(x_2);
+  switch (x_14) {
+    case 0: {
+      lean_dec(x_7);
+      lean_dec(x_4);
+      const x_10 = x_14;
+      switch (x_10) {
+        case 0: {
+          lean_dec(x_8);
+          lean_dec(x_3);
+          return x_10;
+        }
+        case 1: {
+          lean_inc(x_8);
+          const x_11 = l_List_all__at__Slitherlink_Verified_parityCheck_spec_0(x_3, x_10, x_8);
+          switch (x_11) {
+            case 0: {
+              lean_dec(x_8);
+              lean_dec(x_3);
+              return x_11;
+            }
+            case 1: {
+              const x_12 = lean_closure(l_Slitherlink_Verified_lookup__boxed, 2, [x_3]);
+              const x_13 = l_Slitherlink_Verified_parity(x_12, x_8);
+              switch (x_5) {
+                case 0: {
+                  switch (x_13) {
+                    case 0: {
+                      return x_11;
+                    }
+                    case 1: {
+                      return x_5;
+                    }
+                    default: {
+                      throw new Error("no matching case");
+                    }
+                  }
+                }
+                case 1: {
+                  return x_13;
+                }
+                default: {
+                  throw new Error("no matching case");
+                }
+              }
+            }
+            default: {
+              throw new Error("no matching case");
+            }
+          }
+        }
+        default: {
+          throw new Error("no matching case");
+        }
+      }
+    }
+    case 1: {
+      const x_15 = l_List_elem__at__Lean_Meta_Occurrences_contains_spec_0(x_4, x_7);
+      lean_dec(x_7);
+      lean_dec(x_4);
+      const x_10 = x_15;
+      switch (x_10) {
+        case 0: {
+          lean_dec(x_8);
+          lean_dec(x_3);
+          return x_10;
+        }
+        case 1: {
+          lean_inc(x_8);
+          const x_11 = l_List_all__at__Slitherlink_Verified_parityCheck_spec_0(x_3, x_10, x_8);
+          switch (x_11) {
+            case 0: {
+              lean_dec(x_8);
+              lean_dec(x_3);
+              return x_11;
+            }
+            case 1: {
+              const x_12 = lean_closure(l_Slitherlink_Verified_lookup__boxed, 2, [x_3]);
+              const x_13 = l_Slitherlink_Verified_parity(x_12, x_8);
+              switch (x_5) {
+                case 0: {
+                  switch (x_13) {
+                    case 0: {
+                      return x_11;
+                    }
+                    case 1: {
+                      return x_5;
+                    }
+                    default: {
+                      throw new Error("no matching case");
+                    }
+                  }
+                }
+                case 1: {
+                  return x_13;
+                }
+                default: {
+                  throw new Error("no matching case");
+                }
+              }
+            }
+            default: {
+              throw new Error("no matching case");
+            }
+          }
+        }
+        default: {
+          throw new Error("no matching case");
+        }
+      }
+    }
+    default: {
+      throw new Error("no matching case");
+    }
+  }
+}
+function l_Slitherlink_Verified_parityFlat__tc(x_1, x_2, x_3, x_4, x_5) {
+  const x_6 = l_Slitherlink_Verified_parseMarks(x_3);
+  return { tc: 1, f: l_Slitherlink_Verified_parityCheck__tc, a: [x_1, x_2, x_6, x_4, x_5] };
+}
+function l_Slitherlink_Verified_parityFlat(x_1, x_2, x_3, x_4, x_5) {
+  return lean_unbox(lean_trampoline(l_Slitherlink_Verified_parityFlat__tc(x_1, x_2, x_3, x_4, x_5)));
+}
 var $d0 = natDesc;
 var $d1 = listDesc(listDesc(natDesc));
 var $d2 = listDesc(natDesc);
@@ -24378,6 +25093,10 @@ function Slitherlink$Verified$refuteFlat(n, vs, ids, nums, marks, i, v, cert) {
   return toTs($d4, l_Slitherlink_Verified_refuteFlat(toLean($d0, n, "n"), toLean($d1, vs, "vs"), toLean($d1, ids, "ids"), toLean($d2, nums, "nums"), toLean($d2, marks, "marks"), toLean($d0, i, "i"), lean_unbox(toLean($d4, v, "v")), toLean($d1, cert, "cert")));
 }
 leanName(Slitherlink$Verified$refuteFlat, "Slitherlink.Verified.refuteFlat");
+function Slitherlink$Verified$parityFlat(vs, chosen, marks, i, v) {
+  return toTs($d4, l_Slitherlink_Verified_parityFlat(toLean($d1, vs, "vs"), toLean($d1, chosen, "chosen"), toLean($d2, marks, "marks"), toLean($d0, i, "i"), lean_unbox(toLean($d4, v, "v"))));
+}
+leanName(Slitherlink$Verified$parityFlat, "Slitherlink.Verified.parityFlat");
 var Slitherlink = {
   Verified: {
     solveFlat: Slitherlink$Verified$solveFlat,
@@ -24388,7 +25107,8 @@ var Slitherlink = {
     certificateFlat: Slitherlink$Verified$certificateFlat,
     answerFlat: Slitherlink$Verified$answerFlat,
     localPatternFlat: Slitherlink$Verified$localPatternFlat,
-    refuteFlat: Slitherlink$Verified$refuteFlat
+    refuteFlat: Slitherlink$Verified$refuteFlat,
+    parityFlat: Slitherlink$Verified$parityFlat
   }
 };
 export {

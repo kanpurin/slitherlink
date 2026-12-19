@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { generate, model, exact, trace, hint, assist, blank, valid } from './engine.mjs';
 import { Slitherlink } from './verified.mjs';
+import { specialHint, colorHint } from './techniques.mjs';
 
-const { solveFlat, certificateFlat, answerFlat, localPatternFlat } = Slitherlink.Verified;
+const { solveFlat, certificateFlat, answerFlat, localPatternFlat, parityFlat } = Slitherlink.Verified;
 const graphArgs = (m, state) => [m.edges.length, m.vertices, m.clueEdges, m.clueCounts, state.map(v => v + 1)];
 
 // Fixed seed for comparable results across builds.
@@ -49,9 +50,9 @@ for (const size of [5, 6, 7]) {
   console.log(size, { generationMs: metrics('generationMs'), exactMs: metrics('exactMs'),
     levels: runs.map(r => r.level) });
 }
-for (let i = 0; methods.size < 5 && i < 24; i++) auditPuzzle(5 + i % 2);
-assert.equal(methods.size, 5, 'all five direct hint methods must occur on generated puzzles');
-console.log('Method coverage:', Object.fromEntries(methods));
+const required = ['隣接する3','斜めの3','隣接する0と3','斜めの0と3','内外の色分け','斜めの3・2・3','盤面の角の2','1への進入','2への進入','3への進入'];
+for (let i=0; required.some(name=>!methods.has(name))&&i<24;i++) auditPuzzle(5+i%3);
+for(const name of required)assert(methods.has(name), name+' must occur on a generated puzzle');console.log('Method coverage:', Object.fromEntries(methods));
 
 for (let i = 0; i < 30; i++) {
   const m = model(2, 2, Array.from({ length: 4 }, () => Math.floor(Math.random() * 5) - 1));
@@ -70,13 +71,50 @@ for (let i = 0; i < 30; i++) {
   for (const answer of dpll) assert(valid(m, answer.map(Number)));
 }
 
-// Unique puzzles on which the supported direct methods stall must not receive
-// a hidden exhaustive-search or contradiction-chain hint.
-const stalled = model(5, 5, [-1,1,2,2,-1,-1,-1,2,-1,-1,2,2,-1,3,2,1,1,-1,-1,-1,-1,0,0,1,1]);
-assert.equal(exact(stalled).answers.length, 1);
-const partialTrace = trace(stalled);
+
+// Named patterns are checked both by Lean and by testing the opposite edge
+// against the complete solver, without relying on a unique puzzle.
+function checkNamed(clues,name,setup=()=>{}) {
+  const m=model(3,3,clues),state=blank(m);
+  setup(m,state);
+  const h=specialHint(m,state,true);
+  assert(h&&h.name===name,'expected '+name);
+  assert(exact(m,state,1).answers.length,'fixture must have a valid completion');
+  for(const [i,v] of h.changes){
+    const opposite=state.slice();opposite[i]=1-v;
+    assert.equal(exact(m,opposite,1).answers.length,0);
+  }
+}
+checkNamed([3,3,-1,-1,-1,-1,-1,-1,-1],'隣接する3');
+checkNamed([3,3,-1,-1,-1,-1,-1,-1,1],'隣接する3',(m,s)=>{
+  s[m.cells[0][2]]=1;s[m.cells[1][3]]=1;
+});
+checkNamed([3,-1,-1,-1,3,-1,-1,-1,-1],'斜めの3');
+checkNamed([-1,0,-1,-1,3,-1,-1,-1,-1],'隣接する0と3');
+checkNamed([0,-1,-1,-1,3,-1,-1,-1,-1],'斜めの0と3');
+checkNamed([3,-1,-1,-1,2,-1,-1,-1,3],'斜めの3・2・3');
+checkNamed([2,-1,-1,-1,-1,-1,-1,-1,-1],'盤面の角の2');
+
+{
+  // Two adjacent vertices give a six-edge cut through the dual graph.
+  const m=model(3,3,Array(9).fill(-1)),chosen=[m.vertices[5],m.vertices[6]];
+  const boundary=new Set();
+  for(const ids of chosen)for(const e of ids)boundary.has(e)?boundary.delete(e):boundary.add(e);
+  const target=[...boundary][0],answer=exact(m).answers[0],state=blank(m);
+  for(const e of boundary)if(e!==target)state[e]=answer[e];
+  const h=colorHint(m,state,true);
+  assert.equal(h?.name,'内外の色分け');
+  assert.deepEqual(h.changes,[[target,answer[target]]]);
+  assert(h.colors.includes(0)&&h.colors.includes(1));
+  assert(parityFlat(m.vertices,chosen,state.map(v=>v+1),target,Boolean(answer[target])));
+  assert(!parityFlat(m.vertices,chosen,state.map(v=>v+1),target,!answer[target]));
+  assert(!parityFlat(m.vertices,[[999]],state.map(v=>v+1),target,Boolean(answer[target])));
+}
+const stalled=model(5,5,[-1,1,2,2,-1,-1,-1,2,-1,-1,2,2,-1,3,2,1,1,-1,-1,-1,-1,0,0,1,1]);
+assert.equal(exact(stalled).answers.length,1);
+const partialTrace=trace(stalled);
 assert(!partialTrace.solved);
-assert.equal(hint(stalled, partialTrace.solution), null);
+assert.equal(hint(stalled,partialTrace.solution),null);
 const impossible = model(1, 1, [0]);
 const single = model(1, 1, [-1]);
 const multiple = model(2, 2, [-1,-1,-1,-1]);

@@ -1,3 +1,4 @@
+import { edgeName } from './techniques.mjs';
 import {model,blank,valid,hint,assist,trace} from './engine.mjs';
 const root=document.querySelector('#app'),solver=location.pathname.endsWith('solver.html'),$=id=>document.getElementById(id);
 root.innerHTML=`<header><span class="brand">◇</span><h1>スリザーリンク${solver?' ソルバー':''}</h1><span id="difficulty" class="badge">準備中</span></header>
@@ -9,7 +10,7 @@ ${solver?'<form id="form"><label for="input">盤面を入力</label><p>1行に1�
 <div class="actions"><button id="hint" aria-expanded="false" aria-controls="hintPanel">ヒント</button><button id="new" class="primary">${solver?'解答を表示':'新しい問題'}</button></div>
 <label class="option"><input type="checkbox" id="auto">数字から確定する辺を自動補助</label>
 <label class="option"><input type="checkbox" id="autoVertex">頂点から確定する辺を自動補助</label>
-<section id="hintPanel" hidden><p id="hintText"></p><button id="apply">反映する</button> <button id="closeHint">閉じる</button></section>
+<section id="hintPanel" hidden><p id="hintText"></p><p id="hintColors" class="hint-colors" hidden></p><ol id="hintCases" class="hint-cases" hidden></ol><button id="apply">反映する</button> <button id="closeHint">閉じる</button></section>
 <details><summary>ルール・操作方法</summary><p>点と点を結ぶ線で一つの閉じた輪を作ります。数字はそのマスを囲む線の本数です。輪は交差・分岐できません。</p><p>辺をタップして線、ダブルタップまたは右クリックで×。ドラッグで連続入力。線・×モードも選択できます。</p></details>
 <details id="proof"><summary>論理的な推論ログ</summary><ol id="proofList"></ol></details>
 <footer><a href="./${solver?'index':'solver'}.html">${solver?'ゲームに戻る':'盤面を入力して解く'}</a> · <a href="https://github.com/kanpurin/slitherlink">GitHub</a> · <a href="./LICENSE">Apache-2.0</a></footer>`;
@@ -20,11 +21,14 @@ function render(){
  if(!m)return;
  const scale=44,pad=12,w=m.cols*scale+pad*2,h=m.rows*scale+pad*2,parts=[];
  const at=(r,c)=>[pad+c*scale,pad+r*scale];
- for(let r=0;r<m.rows;r++)for(let c=0;c<m.cols;c++){const n=m.clues[r*m.cols+c];if(n>=0)parts.push(`<text class="clue" x="${pad+(c+.5)*scale}" y="${pad+(r+.5)*scale}">${n}</text>`)}
+ for(let r=0;r<m.rows;r++)for(let c=0;c<m.cols;c++){const color=current?.colors?.[r*m.cols+c];if(color===0||color===1)parts.push(`<rect class="face-color color-${color}" x="${pad+c*scale+2}" y="${pad+r*scale+2}" width="${scale-4}" height="${scale-4}" rx="4"/>`);const n=m.clues[r*m.cols+c];if(n>=0)parts.push(`<text class="clue" x="${pad+(c+.5)*scale}" y="${pad+(r+.5)*scale}">${n}</text>`)}
  m.edges.forEach((e,i)=>{const [x,y]=at(e.r,e.c),x2=x+(e.vertical?0:scale),y2=y+(e.vertical?scale:0),cx=(x+x2)/2,cy=(y+y2)/2;
  const l=(cls)=>`<line class="${cls}" x1="${x}" y1="${y}" x2="${x2}" y2="${y2}"/>`;
  parts.push(`<g data-edge="${i}" class="edge ${current?.changes.some(a=>a[0]===i)?'target':current?.scope.includes(i)?'premise':''}" tabindex="0" role="button" aria-label="${e.r+1}行${e.c+1}列 ${e.vertical?'縦':'横'}の辺 ${state[i]===1?'線':state[i]===0?'×':'未確定'}">${l('guide')}${state[i]===1?l('mark'):state[i]===0?`<path class="cross" d="M${cx-5} ${cy-5}l10 10m0 -10l-10 10"/>`:''}${l('hit')}</g>`)});
- for(let r=0;r<=m.rows;r++)for(let c=0;c<=m.cols;c++){const [x,y]=at(r,c);parts.push(`<circle class="dot" cx="${x}" cy="${y}" r="3"/>`)}
+ if(current?.labels)for(const [i,label] of current.labels){
+   const e=m.edges[i],x=pad+e.c*scale+(e.vertical?0:scale/2),y=pad+e.r*scale+(e.vertical?scale/2:0);
+   parts.push(`<circle class="edge-label-bg" cx="${x}" cy="${y}" r="8"/><text class="edge-label" x="${x}" y="${y}">${label}</text>`);
+ } for(let r=0;r<=m.rows;r++)for(let c=0;c<=m.cols;c++){const [x,y]=at(r,c);parts.push(`<circle class="dot" cx="${x}" cy="${y}" r="3"/>`)}
  $('board').innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-label="スリザーリンク盤面">${parts.join('')}</svg>`;
  $('remaining').textContent='線 '+state.filter(x=>x===1).length+' 本';
  const done=valid(m,state.map(v=>v===1?1:0));$('status').textContent=done?'クリア！ おめでとうございます。':'タップで線、ダブルタップで×';
@@ -54,7 +58,9 @@ for(const id of ['auto','autoVertex'])$(id).onchange=()=>{if(m&&$(id).checked){s
 function show(h){
  current=h;
  $('hintText').textContent=h?h.name+' — '+h.text:'現在の盤面から確定できる局所的な一手は見つかりませんでした。';
- $('apply').hidden=!h;
+ const colors=$('hintColors');colors.hidden=!h?.colorLegend;colors.textContent=h?.colorLegend||'';
+ const cases=$('hintCases');cases.replaceChildren();cases.hidden=!h?.cases?.length;
+ for(const text of h?.cases||[]){const li=document.createElement('li');li.textContent=text;cases.append(li)} $('apply').hidden=!h;
  $('hintPanel').hidden=false;
  $('hint').setAttribute('aria-expanded','true');
  render();
@@ -71,8 +77,21 @@ $('hint').onclick=()=>{
  show(h);
 };$('apply').onclick=()=>{if(!current)return;const h=current;save();for(const [i,v]of h.changes)state[i]=v;finish()};
 $('closeHint').onclick=()=>{close();render()};
-function displayLog(steps){$('proofList').replaceChildren();steps.forEach(h=>{const li=document.createElement('li');li.textContent=h.name+' — '+h.text+'（'+h.changes.length+'辺）';$('proofList').append(li)})}
-function load(p){puzzle=p;m=model(p.n,p.n,p.clues);state=blank(m);undo=[];close();auto();$('difficulty').textContent=labels[p.level];$('difficulty').title='推論スコア '+p.score;displayLog(p.steps);render();past.push(p.signature);past=past.slice(-128);try{localStorage.setItem('slitherlink-history',JSON.stringify(past))}catch{}}
+function displayLog(steps){
+ $('proofList').replaceChildren();
+ for(const h of steps){
+  const li=document.createElement('li');
+  li.textContent=h.name+' — '+h.text+'（'+h.changes.length+'辺）';
+  if(h.cases?.length){
+   const detail=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ol'),legend=document.createElement('p');
+   summary.textContent='局所配置';
+   legend.textContent=h.labels.map(([i,label])=>label+'＝'+edgeName(m,i)).join('、');
+   for(const text of h.cases){const row=document.createElement('li');row.textContent=text;list.append(row)}
+   detail.append(summary,legend,list);li.append(detail);
+  }
+  $('proofList').append(li);
+ }
+}function load(p){puzzle=p;m=model(p.n,p.n,p.clues);state=blank(m);undo=[];close();auto();$('difficulty').textContent=labels[p.level];$('difficulty').title='推論スコア '+p.score;displayLog(p.steps);render();past.push(p.signature);past=past.slice(-128);try{localStorage.setItem('slitherlink-history',JSON.stringify(past))}catch{}}
 function request(){worker?.terminate();worker=new Worker('./worker.mjs',{type:'module'});const n=+$('size').value;ready=null;worker.onmessage=({data})=>{if(data.error){$('status').textContent=data.error;return}ready=data.puzzle;if(waiting){waiting=false;load(ready);$('new').disabled=false;request()}};worker.postMessage({type:'generate',n,history:past,level:0})}
 function next(){if(ready){load(ready);request()}else{waiting=true;$('new').disabled=true;$('status').textContent='問題を生成中…'}}
 if(!solver){$('new').onclick=next;$('size').onchange=()=>{request();next()};$('new').disabled=true;waiting=true;request()}

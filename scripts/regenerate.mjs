@@ -12,11 +12,12 @@ function run(command, args, capture = false) {
 env.LEAN_SYSROOT = run('lean', ['--print-prefix'], true);
 run('lean', ['-DwarningAsError=true', '-o', 'Slitherlink.olean', 'Slitherlink.lean']);
 run('lean', ['-DwarningAsError=true', '-o', 'Verified.olean', 'Verified.lean']);
-run('lean', ['-DwarningAsError=true', 'GraphProof.lean']);
+run('lean', ['-DwarningAsError=true', '-o', 'GraphProof.olean', 'GraphProof.lean']);
+run('lean', ['-DwarningAsError=true', 'Patterns.lean']);
 mkdirSync('generated', { recursive: true });
 const roots = [
   'solveFlat', 'localFlat', 'chainFlat', 'graphFlat', 'cutFlat',
-  'certificateFlat', 'answerFlat', 'localPatternFlat', 'refuteFlat',
+  'certificateFlat', 'answerFlat', 'localPatternFlat', 'refuteFlat', 'parityFlat',
 ].map(name => 'Slitherlink.Verified.' + name);
 run(process.execPath, ['node_modules/leanfran/bin/leanfran.mjs',
   '--lang', 'typescript', 'module', 'generate', '--module-name', 'Verified',
