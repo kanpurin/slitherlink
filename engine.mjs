@@ -8,7 +8,8 @@ export function model(rows, cols, clues) {
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)cells.push([h(r,c),h(r+1,c),v(r,c),v(r,c+1)]);
   const rules=vertices.map((ids,i)=>({ids,counts:[0,2],name:'頂点の次数',scope:i,kind:'vertex'}));
   cells.forEach((ids,i)=>{if(clues[i]>=0)rules.push({ids,counts:[clues[i]],name:'数字の周囲',scope:i,kind:'cell'})});
-  return {rows,cols,clues,edges,cells,vertices,rules};
+  const pairs=[]; for(let a=0;a<rules.length;a++)for(let b=a+1;b<rules.length;b++)if(rules[a].ids.some(i=>rules[b].ids.includes(i)))pairs.push([rules[a],rules[b]]);
+  return {rows,cols,clues,edges,cells,vertices,rules,pairs};
 }
 export const blank=m=>Array(m.edges.length).fill(-1);
 function patterns(rule,s) {
@@ -61,6 +62,18 @@ export function exact(m,initial=blank(m),limit=2){
 }
 export function hint(m,s,deep=true){
   const b=basic(m,s);if(b)return b;
+  for(const pair of m.pairs){
+    const scope=[...new Set(pair.flatMap(r=>r.ids))], unknown=scope.filter(i=>s[i]===-1);
+    if(!unknown.length)continue;
+    const candidates=[],t=s.slice();
+    for(let mask=0;mask<1<<unknown.length;mask++){
+      unknown.forEach((i,j)=>t[i]=(mask>>j)&1);
+      if(pair.every(r=>r.counts.includes(r.ids.filter(i=>t[i]===1).length)))candidates.push(mask);
+    }
+    if(!candidates.length)return {conflict:true};
+    const changes=[];unknown.forEach((i,j)=>{const x=(candidates[0]>>j)&1;if(candidates.every(v=>((v>>j)&1)===x))changes.push([i,x])});
+    if(changes.length)return {changes,scope,level:2,name:"隣接制約の組合せ",text:"隣接する数字や頂点の条件を同時に満たす線の組合せを調べると、この辺がすべての組合せで一致します。"};
+  }
   for(let i=0;i<s.length;i++)if(s[i]===-1){
     for(const v of [1,0]){const t=s.slice();t[i]=v;
       if(loopConflict(m,t))return {changes:[[i,1-v]],scope:[i,...components(m,s).flat()],level:2,name:'単一ループ制約',text:'この辺を仮に '+(v?'線':'×')+' にすると、輪が分断されるか途中で閉じます。反対の状態が確定します。'};
@@ -95,10 +108,13 @@ export function generate(n=6,history=[],requested=0){
     for(let k=0;k<n*n*7;k++){const i=Math.random()*inside.length|0;inside[i]=!inside[i];if(!valid(full,boundary()))inside[i]=!inside[i]}
     const s=boundary();const clues=full.cells.map(es=>es.reduce((a,e)=>a+s[e],0));if(clues.includes(4)||s.filter(x=>x===1).length<n*3)continue;
     if(exact(model(n,n,clues)).answers.length!==1)continue;
-    for(const i of shuffle([...clues.keys()])){const old=clues[i];clues[i]=-1;const m=model(n,n,clues);if(exact(m).answers.length!==1)clues[i]=old}
+    const keep = Math.random()<0.45 ? Math.floor(n*n*(0.45+Math.random()*0.5)) : 0;
+    for(const i of shuffle([...clues.keys()])){if(clues.filter(v=>v>=0).length<=keep)break;const old=clues[i];clues[i]=-1;const m=model(n,n,clues);if(exact(m).answers.length!==1)clues[i]=old}
     const m=model(n,n,clues),log=trace(m);if(!log.solved||requested&&log.level!==requested)continue;
     const variants=oriented(m,s),signature=variants.slice().sort()[0];
     if(history.some(old=>variants.some(v=>{const [a,b]=v.split('|'),[c,d]=old.split('|');if(b.length!==d.length)return false;return [...b].filter((x,i)=>x!==d[i]).length<Math.max(5,n)||a===c})))continue;
     return {n,clues,solution:s,signature,level:log.level,steps:log.steps};
   }
 }
+
+

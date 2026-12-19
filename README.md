@@ -14,7 +14,7 @@ node audit.mjs
 
 セル集合の境界から単一の輪を構成し、数字をランダムな順で取り除きながら完全探索で唯一解を確認します。数字の本数と頂点次数の局所制約、輪の早期閉鎖・連結不能の判定で探索を枝刈りします。枝刈り後に未確定辺を線と×に分岐し、最大2解まで探索します。
 
-難易度は推論ログで用いた最高レベル（1: 数字・頂点、2: 単一ループ、3: 局所推論の連鎖矛盾、4: 完全探索による背理法）を表示します。盤面と輪の8つの対称形を比較し、最近128件について近い輪や同じ数字配置を避けます。生成と入力盤面の探索は Web Worker で行います。
+難易度は推論ログで用いた最高レベル（1: 数字・頂点、2: 隣接制約の組合せ・単一ループ、3: 局所推論の連鎖矛盾、4: 完全探索による背理法）を表示します。盤面と輪の8つの対称形を比較し、最近128件について近い輪や同じ数字配置を避けます。生成と入力盤面の探索は Web Worker で行います。
 
 参考資料: [ほしのパズル](https://github.com/kanpurin/star-puzzle)、[Jonathan Olson の解法解説](https://jonathanolson.net/slitherlink/)、[Conceptis の解法](https://www.conceptispuzzles.com/index.aspx?uri=puzzle/slitherlink/techniques)。
 
@@ -29,3 +29,4 @@ lean Slitherlink.lean
 ```
 
 UI の基礎 CSS は [star-puzzle](https://github.com/kanpurin/star-puzzle) を再利用しました。Apache-2.0。
+

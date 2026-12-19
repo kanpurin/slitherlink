@@ -45,6 +45,8 @@ theorem opposite_impossible (valid : List Bool → Prop) (s : List Bool)
     (h : ∀ t, valid t → t[i]? ≠ some (!v)) :
     s[i]? = some v := by
   have he : s[i]? = some s[i] := List.getElem?_eq_getElem hi
+  have hn := h s hs
   cases hv : v <;> cases hb : s[i] <;> simp_all
 
 end Slitherlink
+
