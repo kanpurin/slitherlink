@@ -56,7 +56,7 @@ $('hint').onclick=()=>{if(!m)return;const h=hint(m,state);if(!h||h.conflict){$('
 $('apply').onclick=()=>{if(!current)return;const h=current;save();for(const [i,v]of h.changes)state[i]=v;finish()};
 $('closeHint').onclick=()=>{close();render()};
 function displayLog(steps){$('proofList').replaceChildren();steps.forEach(h=>{const li=document.createElement('li');li.textContent=h.name+' — '+h.text+'（'+h.changes.length+'辺）';$('proofList').append(li)})}
-function load(p){puzzle=p;m=model(p.n,p.n,p.clues);state=blank(m);undo=[];close();auto();$('difficulty').textContent=labels[p.level];displayLog(p.steps);render();past.push(p.signature);past=past.slice(-128);try{localStorage.setItem('slitherlink-history',JSON.stringify(past))}catch{}}
+function load(p){puzzle=p;m=model(p.n,p.n,p.clues);state=blank(m);undo=[];close();auto();$('difficulty').textContent=labels[p.level];$('difficulty').title='推論スコア '+p.score;displayLog(p.steps);render();past.push(p.signature);past=past.slice(-128);try{localStorage.setItem('slitherlink-history',JSON.stringify(past))}catch{}}
 function request(){worker?.terminate();worker=new Worker('./worker.mjs',{type:'module'});const n=+$('size').value;ready=null;worker.onmessage=({data})=>{if(data.error){$('status').textContent=data.error;return}ready=data.puzzle;if(waiting){waiting=false;load(ready);$('new').disabled=false;request()}};worker.postMessage({type:'generate',n,history:past,level:0})}
 function next(){if(ready){load(ready);request()}else{waiting=true;$('new').disabled=true;$('status').textContent='問題を生成中…'}}
 if(!solver){$('new').onclick=next;$('size').onchange=()=>{request();next()};$('new').disabled=true;waiting=true;request()}
@@ -67,3 +67,5 @@ else {
  const clues=rows.flatMap(r=>[...r].map(c=>c==='.'?-1:+c));m=model(rows.length,rows[0].length,clues);state=blank(m);undo=[];answer=null;close();render();$('solverStatus').textContent='探索中…';worker?.terminate();worker=new Worker('./worker.mjs',{type:'module'});worker.onmessage=({data})=>{if(data.error){$('solverStatus').textContent=data.error;return}const a=data.result.answers;$('solverStatus').textContent=['解なし','唯一解','複数解'][a.length];answer=a[0];displayLog(data.log.steps);if(answer){state=answer.slice();render()}};worker.postMessage({type:'solve',rows:m.rows,cols:m.cols,clues});
  };
 }
+
+

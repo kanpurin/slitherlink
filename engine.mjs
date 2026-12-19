@@ -45,7 +45,7 @@ function basic(m,s,enabled=()=>true){
     const {unknown,values}=patterns(r,s);if(!values.length)return {conflict:true};
     if(!enabled(r))continue;
     const changes=[];unknown.forEach((i,j)=>{const x=(values[0]>>j)&1;if(values.every(v=>((v>>j)&1)===x))changes.push([i,x])});
-    if(changes.length)return {changes,scope:r.ids,level:1,name:r.name,text:r.kind==='cell'?'数字と一致する線の本数から、残りの辺が確定します。':'各頂点の線は0本か2本です。可能な接続を調べると辺が確定します。'};
+    if(changes.length)return {changes,scope:r.ids,level:1,name:r.name,text:r.kind==='cell'?'数字 '+r.counts[0]+' の周りには線が '+r.ids.filter(i=>s[i]===1).length+' 本、未確定の辺が '+unknown.length+' 本あります。条件を満たす組合せで一致する辺が確定します。':'各頂点の線は0本か2本です。現在の線は '+r.ids.filter(i=>s[i]===1).length+' 本、未確定の辺は '+unknown.length+' 本。可能な接続で一致する辺が確定します。'};
   }
   if(loopConflict(m,s))return {conflict:true};
   return null;
@@ -85,7 +85,7 @@ export function hint(m,s,deep=true){
   }
   return null;
 }
-export function trace(m,initial=blank(m)){const s=initial.slice(),steps=[];while(s.includes(-1)){const h=hint(m,s);if(!h||h.conflict)break;steps.push(h);for(const [i,v]of h.changes)s[i]=v}const level=Math.max(1,...steps.map(h=>h.level));return {steps,solution:s,solved:valid(m,s),level}}
+export function trace(m,initial=blank(m)){const s=initial.slice(),steps=[];while(s.includes(-1)){const h=hint(m,s);if(!h||h.conflict)break;steps.push(h);for(const [i,v]of h.changes)s[i]=v}const level=Math.max(1,...steps.map(h=>h.level));const score=steps.reduce((sum,h,i)=>sum+[0,1,4,12,32][h.level]+(i>0&&h.level>steps[i-1].level?2:0),0);return {steps,solution:s,solved:valid(m,s),level,score}}
 export function assist(m,s,clue,vertex){for(;;){const h=basic(m,s,r=>r.kind==='cell'?clue:vertex);if(!h||h.conflict)return;for(const [i,v]of h.changes)s[i]=v}}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function oriented(m,s){
@@ -113,8 +113,9 @@ export function generate(n=6,history=[],requested=0){
     const m=model(n,n,clues),log=trace(m);if(!log.solved||requested&&log.level!==requested)continue;
     const variants=oriented(m,s),signature=variants.slice().sort()[0];
     if(history.some(old=>variants.some(v=>{const [a,b]=v.split('|'),[c,d]=old.split('|');if(b.length!==d.length)return false;return [...b].filter((x,i)=>x!==d[i]).length<Math.max(5,n)||a===c})))continue;
-    return {n,clues,solution:s,signature,level:log.level,steps:log.steps};
+    return {n,clues,solution:s,signature,level:log.level,score:log.score,steps:log.steps};
   }
 }
+
 
 

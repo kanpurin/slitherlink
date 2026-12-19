@@ -48,5 +48,71 @@ theorem opposite_impossible (valid : List Bool → Prop) (s : List Bool)
   have hn := h s hs
   cases hv : v <;> cases hb : s[i] <;> simp_all
 
+/-- A rectangular grid can be represented by numbered edges, each vertex's
+incident edges, and the surrounding edges and clue for each numbered cell. -/
+structure Board where
+  edgeCount : Nat
+  vertices : List (List Nat)
+  clues : List (List Nat × Nat)
+
+def selected (s : List Bool) (i : Nat) : Bool :=
+  s[i]?.getD false
+
+def count (s : List Bool) (ids : List Nat) : Nat :=
+  (ids.filter (selected s)).length
+
+def expand (b : Board) (s : List Bool) (reached : List Nat) : List Nat :=
+  reached ++ (List.range b.edgeCount).filter (fun i =>
+    selected s i && !reached.contains i &&
+    b.vertices.any (fun ids => ids.contains i && ids.any reached.contains))
+
+def flood (b : Board) (s : List Bool) : Nat → List Nat → List Nat
+  | 0, reached => reached
+  | n+1, reached => flood b s n (expand b s reached)
+
+def connected (b : Board) (s : List Bool) : Bool :=
+  let active := (List.range b.edgeCount).filter (selected s)
+  match active with
+  | [] => false
+  | first :: _ =>
+      let reached := flood b s b.edgeCount [first]
+      active.all reached.contains
+
+def vertexValid (s : List Bool) (ids : List Nat) : Bool :=
+  count s ids == 0 || count s ids == 2
+
+def clueValid (s : List Bool) (clue : List Nat × Nat) : Bool :=
+  count s clue.1 == clue.2
+
+def boardValid (b : Board) (s : List Bool) : Bool :=
+  b.vertices.all (vertexValid s) && b.clues.all (clueValid s) && connected b s
+
+def solveBoard (b : Board) : List (List Bool) :=
+  solve b.edgeCount (boardValid b)
+
+theorem solveBoard_sound_complete (b : Board) (s : List Bool) :
+    s ∈ solveBoard b ↔ s.length = b.edgeCount ∧ boardValid b s = true := by
+  exact solve_sound_complete b.edgeCount (boardValid b) s
+
+theorem singleton_unique (b : Board) (s : List Bool)
+    (h : solveBoard b = [s]) :
+    s.length = b.edgeCount ∧ boardValid b s = true ∧
+      ∀ t, t.length = b.edgeCount → boardValid b t = true → t = s := by
+  have hm : s ∈ solveBoard b := by simp [h]
+  have hv := (solveBoard_sound_complete b s).1 hm
+  refine ⟨hv.1, hv.2, ?_⟩
+  intro t ht hvalid
+  have hin := (solveBoard_sound_complete b t).2 ⟨ht, hvalid⟩
+  simpa [h] using hin
+
+/-- A vertex or cell enumeration is a relaxation of the full board constraints.
+Every completion is therefore represented by the local pattern predicate. -/
+theorem relaxation_sound (n : Nat) (full local : List Bool → Bool)
+    (i : Nat) (v : Bool) (s : List Bool)
+    (imp : ∀ t, full t = true → local t = true)
+    (hs : s.length = n) (hv : full s = true)
+    (hf : forced n local i v = true) : s[i]? = some v :=
+  forced_sound n local i v s hs (imp s hv) hf
 end Slitherlink
+
 
