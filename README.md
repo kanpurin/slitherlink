@@ -5,6 +5,8 @@
 - ゲーム: https://kanpurin.github.io/slitherlink/
 - 任意盤面ソルバー: https://kanpurin.github.io/slitherlink/solver.html
 
+iPhone・Android のホーム画面に追加すると、専用のアイコンからゲームを起動できます。アイコンは `npm run icons` で再生成できます。
+
 ## 実行・検証
 
 HTTP サーバーでこのディレクトリを配信し、index.html を開きます。solver.html では長方形盤面（数字 0〜3、空白 .）を入力できます。Lean生成コードを含むビルド済みの app.bundle.js と worker.bundle.js を同梱しているため、ブラウザでは Lean や Node.js をインストールする必要はありません。配信ファイルには内容に応じたバージョンを指定し、Web Worker を起動できない環境では互換モードで計算します。

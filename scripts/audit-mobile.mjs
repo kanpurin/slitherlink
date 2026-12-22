@@ -5,7 +5,7 @@ import { resolve, sep, extname } from 'node:path';
 import { webkit, devices } from 'playwright';
 
 const root = resolve('.');
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const path = resolve(root, '.' + (url.pathname === '/' ? '/index.html' : url.pathname));
@@ -35,6 +35,23 @@ try {
   page.on('worker', worker => workerUrls.push(worker.url()));
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(url);
+  const manifestUrl = new URL(await page.locator('link[rel="manifest"]').getAttribute('href'), page.url());
+  const manifestResponse = await page.request.get(manifestUrl.href);
+  assert(manifestResponse.ok());
+  const manifest = await manifestResponse.json();
+  assert.equal(new URL(manifest.start_url, manifestUrl).pathname, new URL('./', url).pathname);
+  const appleIcon = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  const favicon = await page.locator('link[rel="icon"]').getAttribute('href');
+  for (const icon of [...manifest.icons, { src: appleIcon, sizes: '180x180' }, { src: favicon, sizes: '32x32' }]) {
+    const response = await page.request.get(new URL(icon.src, manifestUrl).href);
+    assert(response.ok());
+    assert.match(response.headers()['content-type'], /image\/png/);
+    const bytes = await response.body();
+    const [width, height] = icon.sizes.split('x').map(Number);
+    assert.equal(bytes.readUInt32BE(16), width);
+    assert.equal(bytes.readUInt32BE(20), height);
+  }
+  console.log('Mobile home-screen icon assets passed.');
   await page.locator('#board svg').waitFor({ timeout: 30000 });
   assert(await page.locator('#new').isEnabled());
   assert(await page.locator('button').evaluateAll(buttons => buttons.every(button => getComputedStyle(button).touchAction === 'manipulation')));
